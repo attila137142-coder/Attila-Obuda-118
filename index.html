@@ -10148,7 +10148,42 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function coordinates(){const lat=Number.parseFloat($('gpsLat')?.textContent||''),lon=Number.parseFloat($('gpsLon')?.textContent||'');if(Number.isFinite(lat)&&Number.isFinite(lon))return{lat,lon};const a=Number.parseFloat($('attiGpsLat')?.textContent||''),b=Number.parseFloat($('attiGpsLon')?.textContent||'');return Number.isFinite(a)&&Number.isFinite(b)?{lat:a,lon:b}:null;}
   function distance(a,b){const rad=x=>x*Math.PI/180,R=6371000,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(q));}
   function typeSearch(){const q=norm($('fix32TypeQuery')?.value);if(!q){showResult('fix32TypeResult','Írj be járműtípust.');return;}const found=liveRows().filter(v=>norm(v.type).includes(q));showResult('fix32TypeResult',found.length?found.slice(0,30).map(v=>`<div class="fix32ProviderLine"><b>${escape(v.provider)}</b> · ${escape(v.route||'NINCS ADAT')} · ${escape(v.plate||'NINCS ADAT')} · ${escape(v.type)}</div>`).join(''):'NINCS ADAT – a betöltött valódi realtime járműrekordok között nincs ilyen járműtípus. A statikus GTFS nem szolgál járműtípus-adatbázisként.');}
-  function nearSearch(){const gps=coordinates();if(!gps){showResult('fix32NearResult','GPS: NINCS ADAT – előbb indítsd el a GPS-helymeghatározást.');return;}const raw=$('fix32NearRadius')?.value||'2000',radius=raw==='all'?Infinity:Number(raw);const rows=liveRows().filter(v=>Number.isFinite(v.lat)&&Number.isFinite(v.lon)).map(v=>({...v,dist:distance(gps,{lat:v.lat,lon:v.lon})})).filter(v=>v.dist<=radius).sort((a,b)=>a.dist-b.dist);showResult('fix32NearResult',rows.length?rows.slice(0,40).map(v=>`<div class="fix32ProviderLine"><b>${escape(v.provider)}</b> · ${escape(v.route||'NINCS ADAT')} · ${escape(v.plate||v.id||'NINCS ADAT')} · ${Math.round(v.dist)} m</div>`).join(''):'NINCS ADAT – a kiválasztott körzetben nincs igazolható, GPS-koordinátával rendelkező élő járműrekord.');}
+  function compassDirection(deg){
+    if(!Number.isFinite(deg))return "NINCS ADAT";
+    const names=["É","ÉK","K","DK","D","DNy","Ny","ÉNy"];
+    const idx=Math.round(((deg%360)+360)%360/45)%8;
+    return names[idx]+" ("+Math.round(((deg%360)+360)%360)+"°)";
+  }
+  function nearestStopForVehicle(v){
+    const raw=v.raw||{};
+    if(raw.nearestStop?.name)return {name:raw.nearestStop.name,id:raw.nearestStop.id||null,distanceM:Number.isFinite(Number(raw.nearestStop.distanceM))?Number(raw.nearestStop.distanceM):null};
+    let keys=[];
+    const provider=String(v.provider||"").toUpperCase();
+    if(provider.includes("BKK")||provider.includes("BKV"))keys=["BKV"];
+    else if(provider.includes("VOL"))keys=["VOLAN"];
+    else if(provider.includes("MÁV")||provider.includes("MAV"))keys=["MAV"];
+    const stopSets=[];
+    for(const [key,label,p] of providerEntries())if(!keys.length||keys.includes(key))stopSets.push(p.stops||[]);
+    if((keys.includes("BKV")||!keys.length)&&Array.isArray(window.gtfsStops))stopSets.push(window.gtfsStops);
+    let best=null,bestDist=Infinity;
+    for(const stops of stopSets)for(const st of stops){
+      const lat=Number(st.lat),lon=Number(st.lon);
+      if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+      const d=distance({lat:v.lat,lon:v.lon},{lat,lon});
+      if(Number.isFinite(d)&&d<bestDist){bestDist=d;best={name:st.name||st.stop_name||"NINCS ADAT",id:st.id||st.stop_id||null,distanceM:d};}
+    }
+    return best;
+  }
+  function directionForVehicle(v){
+    const raw=v.raw||{};
+    const dest=raw.tripHeadsign||raw.headsign||raw.destination||raw.directionName||raw.trip?.headsign||raw.trip?.destination||raw.trip?.directionName;
+    if(dest&&String(dest).trim())return "Célirány: "+String(dest).trim();
+    const angle=Number.isFinite(Number(raw.bearing))?Number(raw.bearing):(Number.isFinite(Number(raw.heading))?Number(raw.heading):null);
+    if(angle!==null)return compassDirection(angle);
+    const dir=raw.directionId??raw.direction_id;
+    return dir!==undefined&&dir!==null&&String(dir).trim()!==""?"Irányazonosító: "+String(dir):"NINCS ADAT";
+  }
+  function nearSearch(){const gps=coordinates();if(!gps){showResult('fix32NearResult','GPS: NINCS ADAT – előbb indítsd el a GPS-helymeghatározást.');return;}const raw=$('fix32NearRadius')?.value||'2000',radius=raw==='all'?Infinity:Number(raw);const rows=liveRows().filter(v=>Number.isFinite(v.lat)&&Number.isFinite(v.lon)).map(v=>({...v,dist:distance(gps,{lat:v.lat,lon:v.lon})})).filter(v=>v.dist<=radius).sort((a,b)=>a.dist-b.dist);showResult('fix32NearResult',rows.length?rows.slice(0,40).map(v=>{const st=nearestStopForVehicle(v),dir=directionForVehicle(v);return `<div class="fix32ProviderLine"><b>${escape(v.provider)}</b> · ${escape(v.plate||v.id||'NINCS ADAT')} · ${Math.round(v.dist)} m · Járat: ${escape(v.route||'NINCS ADAT')}<br>Megálló környéke: ${escape(st?.name||'NINCS ADAT')}${st?.distanceM!==null&&Number.isFinite(st?.distanceM)?' ('+Math.round(st.distanceM)+' m a megállótól)':''}${st?.id?' · stop_id: '+escape(st.id):''}<br>Haladási irány: ${escape(dir)}</div>`;}).join(''):'NINCS ADAT – a kiválasztott körzetben nincs igazolható, GPS-koordinátával rendelkező élő járműrekord.');}
   function parseCsvRows(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>String(x).trim()))rows.push(row);row=[];cell='';}else cell+=c;}if(cell!==''||row.length){row.push(cell);rows.push(row);}if(!rows.length)return[];const heads=rows.shift().map(x=>String(x).replace(/^\uFEFF/,'').trim());return rows.map(r=>Object.fromEntries(heads.map((h,i)=>[h,r[i]??''])));}
   async function routeSearch(){const q=norm($('fix32RouteQuery')?.value);if(!q){showResult('fix32RouteResult','Írj be járatszámot vagy route_id-t.');return;}const out=[];for(const [key,label,p] of providerEntries()){try{let text=await window.__ATTILA_COMMON_API?.readText(key,'routes.txt');if(!text&&key==='BKV'&&window.gtfsRoutes instanceof Map){for(const [id,short] of window.gtfsRoutes){if(norm(id).includes(q)||norm(short).includes(q))out.push(`<div class="fix32ProviderLine"><b>${label}</b> · ${escape(short||'NINCS ADAT')} · route_id: ${escape(id)}</div>`);}continue;}if(!text)continue;const rows=parseCsvRows(text);for(const r of rows){const id=String(r.route_id||''),short=String(r.route_short_name||''),long=String(r.route_long_name||'');if([id,short,long].some(v=>norm(v).includes(q)))out.push(`<div class="fix32ProviderLine"><b>${label}</b> · ${escape(short||'NINCS ADAT')} · ${escape(long||'NINCS ADAT')} · route_id: ${escape(id)}</div>`);}}catch(e){out.push(`<div class="fix32ProviderLine">${label}: ROUTES.TXT HIBA · ${escape(e.message||e)}</div>`);}}showResult('fix32RouteResult',out.length?out.slice(0,50).join(''):'NINCS ADAT – a megadott járat nem található a betöltött szolgáltatók routes.txt állományában.');}
   function nameSearch(){const q=norm($('fix32StopNameQuery')?.value);if(!q){showResult('fix32StopNameResult','Írj be megálló- vagy állomásnevet.');return;}const hits=[];for(const [key,label,p] of providerEntries())for(const st of p.stops||[])if(norm(st.name).includes(q))hits.push({key,label,st});showResult('fix32StopNameResult',hits.length?hits.slice(0,40).map(h=>hitButton(h.label,h.st)).join(''):'NINCS TALÁLAT a betöltött GTFS-megállók között.');}
