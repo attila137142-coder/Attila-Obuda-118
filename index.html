@@ -1328,6 +1328,7 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
         <label class="small" style="display:flex;align-items:center;gap:6px">
           MÁV GTFS ZIP <input id="mavGtfsFile" type="file" accept=".zip">
         </label>
+        <div class="small wide">MÁV GTFS: a hivatalos MÁV-csoport igénybejelentőjén kérhető. Letöltés után itt válaszd ki a ZIP-et, majd a FELTÖLTÉS gombbal kerülhet a közös tárba. <a href="https://www.mavcsoport.hu/node/16387" target="_blank" rel="noopener">MÁV GTFS igénybejelentő ↗</a></div>
         <div class="wide" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin-top:8px;padding:9px;border:1px solid #2e596e;border-radius:9px;background:#07141c">
           <div class="small wide"><b>☁️ KÖZÖS GTFS FELHŐTÁR</b> · privát tároló · BKK/BKV, VOLÁN és MÁV külön ZIP-ként</div>
           <label class="small wide">Felhő-hozzáférési kulcs (csak ezen a munkameneten belül)
@@ -9892,9 +9893,38 @@ async function refreshBkkAlerts(){
     renderBalheEvents("BKK",events,"BKK GTFS-RT Alerts.pb · HTTP 200 · "+events.length+" aktív esemény · frissítve: "+new Date().toLocaleTimeString("hu-HU"));
   }catch(e){renderBalheEvents("BKK",[],"BKK ESEMÉNYFEED HIBA: "+(e?.message||String(e)));}
 }
+async function refreshMavinform(provider){
+  const state=$("balhe"+provider+"State"),box=$("balhe"+provider+"Events");
+  if(state)state.textContent="Hivatalos MÁVINFORM közlemények lekérése…";
+  if(box)box.hidden=!balheEnabled[provider];
+  try{
+    const r=await fetch("/api/mavinform",{cache:"no-store"});
+    const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.error||("HTTP "+r.status));
+    const doc=new DOMParser().parseFromString(data.html||"","text/html");
+    const anchors=[...doc.querySelectorAll('a[href*="mavinform"]')],seen=new Set(),events=[];
+    const bus=/volán|autóbusz|buszjárat|helyközi busz|helyi busz/i;
+    const rail=/vonat|vasút|vasúti|máv|pótlóbusz|railjet|intercity|\bic\b|\bgysev\b/i;
+    for(const a of anchors){
+      const title=String(a.textContent||"").replace(/\s+/g," ").trim();
+      if(title.length<5)continue;
+      const href=new URL(a.getAttribute("href"),"https://www.mavcsoport.hu").href;
+      if(seen.has(href))continue;seen.add(href);
+      const node=a.closest("article, .views-row, .node, li")||a.parentElement?.parentElement||a.parentElement;
+      const body=String(node?.textContent||title).replace(/\s+/g," ").trim().slice(0,1000);
+      const text=title+" "+body;
+      if(provider==="VOLAN"&&!bus.test(text))continue;
+      if(provider==="MAV"&&!rail.test(text))continue;
+      const date=(body.match(/(?:dátum|érvényes|módosítás|közzétéve)\s*:?\s*([^|]{5,55})/i)||[])[1];
+      events.push({event:title,place:body||"NINCS ADAT",route:"NINCS ADAT",start:date?date.trim():"NINCS ADAT",state:"Hivatalos MÁVINFORM közlemény – a közleményoldal szövegéből",source:"MÁV-csoport · MÁVINFORM",url:href});
+      if(events.length>=30)break;
+    }
+    const sourceLabel=provider==="VOLAN"?"VOLÁN / autóbusz témájú MÁVINFORM közlemények":"MÁV vasúti témájú MÁVINFORM közlemények";
+    renderBalheEvents(provider,events,sourceLabel+" · "+events.length+" találat · "+new Date(data.checkedAt).toLocaleTimeString("hu-HU")+" · nem GTFS-RT");
+  }catch(e){renderBalheEvents(provider,[],"MÁVINFORM lekérési HIBA: "+(e?.message||String(e)));}
+}
 function initBalhe(){
-  document.querySelectorAll("[data-balhe-toggle]").forEach(btn=>btn.addEventListener("click",()=>{const p=btn.dataset.balheToggle;balheEnabled[p]=!balheEnabled[p];balheSetVisible(p);if(p==="BKK"&&balheEnabled[p])refreshBkkAlerts();}));
-  document.querySelectorAll("[data-balhe-refresh]").forEach(btn=>btn.addEventListener("click",()=>{const p=btn.dataset.balheRefresh;if(p==="BKK")refreshBkkAlerts();else balheState(p,"NINCS ADAT – ebben a HTML-ben nincs csatlakoztatott, hivatalos, géppel feldolgozható "+p+" eseményfeed. A hivatalos tájékoztató hivatkozása elérhető a panelen.");}));
+  document.querySelectorAll("[data-balhe-toggle]").forEach(btn=>btn.addEventListener("click",()=>{const p=btn.dataset.balheToggle;balheEnabled[p]=!balheEnabled[p];balheSetVisible(p);if(balheEnabled[p]){if(p==="BKK")refreshBkkAlerts();else if(p==="MAV"||p==="VOLAN")refreshMavinform(p);}}));
+  document.querySelectorAll("[data-balhe-refresh]").forEach(btn=>btn.addEventListener("click",()=>{const p=btn.dataset.balheRefresh;if(p==="BKK")refreshBkkAlerts();else if(p==="MAV"||p==="VOLAN")refreshMavinform(p);else balheState(p,"NINCS ADAT – nincs csatlakoztatott hivatalos eseményfeed.");}));
 }
 /* FŐNÖK – a meglévő, valós diagnosztikai táblából készít telefonos nézetet. */
 let fonokObserver=null;
