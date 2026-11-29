@@ -1,4 +1,4 @@
-const { get } = require("@vercel/blob");
+const { get, list } = require("@vercel/blob");
 const crypto = require("node:crypto");
 const { Readable } = require("node:stream");
 
@@ -17,6 +17,19 @@ module.exports = async function handler(req, res) {
   if (!secret) return res.status(503).json({ error: "GTFS felhőtár nincs konfigurálva." });
   const body = req.body || {};
   if (!safeEqual(body.adminKey, secret)) return res.status(401).json({ error: "Hibás felhő-hozzáférési kulcs." });
+  if (body.mode === "status") {
+    try {
+      const inventory = await list({ prefix: "attila-gtfs/", limit: 1000 });
+      const names = ["BKK", "VOLAN", "MAV"], files = {};
+      for (const name of names) {
+        const item = (inventory.blobs || []).find(blob => blob.pathname === "attila-gtfs/" + name + ".zip");
+        files[name] = item ? { exists:true, size:item.size ?? null, uploadedAt:item.uploadedAt ? new Date(item.uploadedAt).toISOString() : null } : { exists:false, size:null, uploadedAt:null };
+      }
+      return res.status(200).json({ ok:true, checkedAt:new Date().toISOString(), files });
+    } catch (error) {
+      return res.status(500).json({ error:"A közös GTFS-tár állapotát nem sikerült lekérdezni." });
+    }
+  }
   const provider = String(body.provider || "");
   if (!["BKK", "VOLAN", "MAV"].includes(provider)) return res.status(400).json({ error: "Érvénytelen szolgáltató." });
 
