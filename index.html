@@ -1324,6 +1324,7 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
         <label class="small" style="display:flex;align-items:center;gap:6px">
           VOLÁN GTFS ZIP <input id="volanGtfsFile" type="file" accept=".zip,application/zip,application/x-zip-compressed">
         </label>
+        <button id="volanOfficialGtfsBtn" type="button" class="wide">VOLÁN GTFS LETÖLTÉSE A HIVATALOS KTI FORRÁSBÓL</button>
         <label class="small" style="display:flex;align-items:center;gap:6px">
           MÁV GTFS ZIP <input id="mavGtfsFile" type="file" accept=".zip">
         </label>
@@ -1338,6 +1339,8 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
           <button id="gtfsCloudUploadBtn" type="button">FELTÖLTÉS A FELHŐBE</button>
           <button id="gtfsCloudDownloadBtn" type="button">LETÖLTÉS A FELHŐBŐL</button>
           <div id="gtfsCloudStatus" class="small wide" aria-live="polite">A közös tár biztonságos kapcsolatra vár. A felhőbe csak sikeresen beolvasott GTFS kerülhet.</div>
+          <button id="gtfsCloudCheckBtn" type="button" class="wide">ELLENŐRZÉS: BKK / VOLÁN / MÁV FELHŐTÁR</button>
+          <div id="gtfsCloudInventory" class="small wide" aria-live="polite">A közös tár állapota még nincs lekérdezve.</div>
         </div>
       </div>
       <div id="commonStopStatus" class="small" style="margin-top:8px">BKV/BKK: betöltés alatt • VOLÁN: nincs betöltött GTFS • MÁV: nincs betöltött GTFS</div>
@@ -8496,6 +8499,35 @@ window.extractFutarVehicles = function(json){
       await renderSavedPdfs();status("Közös tár betöltve.");if(typeof logLine==="function")logLine("FIX27: közös tár betöltve több készülékhez használható módon.");
     }catch(e){status("Közös tár HIBA: "+e.message);if(typeof logLine==="function")logLine("FIX27 közös tár HIBA: "+e.message)}
   }
+  async function cloudStatusCheck(){
+    const key=$id("gtfsCloudKey")?.value||"",status=$id("gtfsCloudStatus"),host=$id("gtfsCloudInventory");
+    if(!key.trim()){if(status)status.textContent="A privát tár ellenőrzéséhez írd be a felhő-hozzáférési kulcsot.";return;}
+    if(status)status.textContent="A három szolgáltatói ZIP metaadatának lekérése…";
+    if(host)host.textContent="BKK/BKV · VOLÁN · MÁV ellenőrzés folyamatban…";
+    try{
+      const r=await fetch("/api/gtfs-download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"status",adminKey:key})});
+      const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||("HTTP "+r.status));
+      const providers=[["BKK","BKK / BKV"],["VOLAN","VOLÁN"],["MAV","MÁV"]];
+      if(host){host.replaceChildren();for(const [code,label] of providers){const f=data.files?.[code]||{exists:false},line=document.createElement("div");line.style.cssText="padding:7px 0;border-bottom:1px solid #263744;overflow-wrap:anywhere;color:"+(f.exists?"#75efad":"#ff858a");const size=Number.isFinite(Number(f.size))?(Number(f.size)/1048576).toFixed(2)+" MB":"NINCS ADAT",when=f.uploadedAt?new Date(f.uploadedAt).toLocaleString("hu-HU"):"NINCS ADAT";line.textContent=label+" · "+(f.exists?"MEGVAN A FELHŐBEN":"HIÁNYZIK A FELHŐBŐL")+" · "+size+" · feltöltve: "+when;host.appendChild(line);}}
+      const all=providers.every(([code])=>data.files?.[code]?.exists===true);
+      if(status)status.textContent="GTFS-felhőtár ellenőrzés kész · "+(all?"mindhárom ZIP megvan":"legalább egy ZIP hiányzik")+" · "+new Date(data.checkedAt).toLocaleString("hu-HU");
+      if(typeof logLine==="function")logLine("FIX42 GTFS felhőtár: "+providers.map(([code])=>code+"="+(data.files?.[code]?.exists?"MEGVAN":"HIÁNYZIK")).join(" / "));
+    }catch(e){if(status)status.textContent="GTFS-felhőtár ellenőrzési HIBA: "+(e?.message||e);if(host)host.textContent="NINCS ADAT – a privát tár állapota nem olvasható.";}
+  }
+  async function importOfficialVolanGtfs(){
+    const btn=$id("volanOfficialGtfsBtn"),status=$id("gtfsCloudStatus");if(btn){btn.disabled=true;btn.textContent="VOLÁN GTFS LETÖLTÉSE…";}
+    try{
+      if(status)status.textContent="A hivatalos KTI VOLÁN GTFS ZIP letöltése folyamatban…";
+      const r=await fetch("/api/volan-gtfs",{cache:"no-store"});if(!r.ok)throw new Error("Hivatalos VOLÁN GTFS HTTP "+r.status);
+      const blob=await r.blob();if(blob.size<10000)throw new Error("A letöltött ZIP túl kicsi; nem mentettem el.");
+      const file=new File([blob],"VOLAN_kti_official.zip",{type:"application/zip"});
+      const ok=await window.loadCommonTransitProvider(file,"VOLAN");if(!ok)throw new Error("A KTI ZIP megérkezett, de a GTFS feldolgozása sikertelen.");
+      await saveGtfs(file,"VOLAN");const sel=$id("gtfsCloudProvider");if(sel)sel.value="VOLAN";
+      if(status)status.textContent="VOLÁN GTFS betöltve és ezen az eszközön elmentve ("+(blob.size/1048576).toFixed(1)+" MB). A közös tárba a FELTÖLTÉS gombbal kerül.";
+      if(($id("gtfsCloudKey")?.value||"").trim())await cloudUpload();
+    }catch(e){if(status)status.textContent="VOLÁN hivatalos GTFS HIBA: "+(e?.message||e);if(typeof logLine==="function")logLine("VOLÁN KTI GTFS hiba: "+(e?.message||e));}
+    finally{if(btn){btn.disabled=false;btn.textContent="VOLÁN GTFS LETÖLTÉSE A HIVATALOS KTI FORRÁSBÓL";}}
+  }
   async function cloudUpload(){
     const provider=$id("gtfsCloudProvider")?.value||"BKK",el=$id("gtfsCloudStatus");
     try{
@@ -8538,6 +8570,8 @@ window.extractFutarVehicles = function(json){
       bf?.addEventListener("change",async e=>{const f=e.target.files?.[0];if(f){try{const ok=await window.loadBkkGtfs(f);if(ok===false)throw new Error("A BKK GTFS feldolgozása sikertelen.");if(typeof gtfsLoaded!=="undefined"&&!gtfsLoaded)throw new Error("A BKK GTFS betöltése nem igazolt.");await saveGtfs(f,"BKK");}catch(err){status("BKK GTFS helyi betöltési hiba: "+(err?.message||err));}finally{e.target.value="";}}});
       window.addEventListener("attila:gtfs-updated",async e=>{const provider=e.detail?.provider,p=window.__ATTILA_COMMON_PROVIDERS?.[provider];if(p?.blob&&["VOLAN","MAV"].includes(provider)){try{await saveGtfs(p.blob,provider);}catch(err){status(provider+" GTFS mentési hiba: "+(err?.message||err));}}});
       $id("gtfsCloudUploadBtn")?.addEventListener("click",cloudUpload);
+      $id("gtfsCloudCheckBtn")?.addEventListener("click",cloudStatusCheck);
+      $id("volanOfficialGtfsBtn")?.addEventListener("click",importOfficialVolanGtfs);
       $id("gtfsCloudDownloadBtn")?.addEventListener("click",cloudDownload);
       await renderSavedPdfs();await restoreGtfs();
       logLine("FIX27: PDF + VOLÁN/MÁV tartós tár inicializálva.");
