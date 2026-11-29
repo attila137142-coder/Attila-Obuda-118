@@ -8495,23 +8495,14 @@ window.extractFutarVehicles = function(json){
       await renderSavedPdfs();status("Közös tár betöltve.");if(typeof logLine==="function")logLine("FIX27: közös tár betöltve több készülékhez használható módon.");
     }catch(e){status("Közös tár HIBA: "+e.message);if(typeof logLine==="function")logLine("FIX27 közös tár HIBA: "+e.message)}
   }
-  async function cloudTicket(provider,operation){
-    const key=$id("gtfsCloudKey")?.value||"";
-    if(!key.trim())throw new Error("Írd be a felhő-hozzáférési kulcsot.");
-    const r=await fetch("/api/gtfs-store",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider,operation,adminKey:key})});
-    const data=await r.json().catch(()=>({error:"Érvénytelen API-válasz"}));
-    if(!r.ok)throw new Error(data.error||("HTTP "+r.status));
-    return data;
-  }
   async function cloudUpload(){
     const provider=$id("gtfsCloudProvider")?.value||"BKK",el=$id("gtfsCloudStatus");
     try{
       const local=await getByKey("gtfs",provider);if(!local?.blob)throw new Error("Ehhez a szolgáltatóhoz nincs sikeresen elmentett helyi GTFS. Előbb töltsd be és ellenőrizd a ZIP-et.");
-      if(el)el.textContent=provider+" GTFS: biztonságos, 15 perces feltöltési URL kérése…";
-      const ticket=await cloudTicket(provider,"put");
-      if(el)el.textContent=provider+" GTFS feltöltése a privát felhőtárba… "+(local.size/1048576).toFixed(1)+" MB";
-      const r=await fetch(ticket.url,{method:"PUT",headers:{"Content-Type":"application/zip"},body:local.blob});
-      if(!r.ok)throw new Error("Blob feltöltés HTTP "+r.status);
+      const key=$id("gtfsCloudKey")?.value||"";if(!key.trim())throw new Error("Írd be a felhő-hozzáférési kulcsot.");
+      if(el)el.textContent=provider+" GTFS: biztonságos feltöltési engedély kérése…";
+      const {upload}=await import("https://esm.sh/@vercel/blob/client@2.9.0");
+      await upload("attila-gtfs/"+provider+".zip",local.blob,{access:"private",handleUploadUrl:"/api/gtfs-store",clientPayload:JSON.stringify({provider,adminKey:key}),multipart:true,allowOverwrite:true,addRandomSuffix:false});
       if(el)el.textContent=provider+" GTFS SIKERESEN FELTÖLTVE a közös, privát tárba. Másik készülékről a LETÖLTÉS gombbal kérhető.";
       if(typeof logLine==="function")logLine("Közös GTFS felhőtár: "+provider+" ZIP feltöltés OK ("+(local.size/1048576).toFixed(1)+" MB).");
     }catch(e){if(el)el.textContent="Felhőfeltöltési HIBA: "+(e?.message||e);if(typeof logLine==="function")logLine("GTFS felhőfeltöltési HIBA: "+(e?.message||e));}
@@ -8519,11 +8510,11 @@ window.extractFutarVehicles = function(json){
   async function cloudDownload(){
     const provider=$id("gtfsCloudProvider")?.value||"BKK",el=$id("gtfsCloudStatus");
     try{
-      if(el)el.textContent=provider+" GTFS: biztonságos letöltési URL kérése…";
-      const ticket=await cloudTicket(provider,"get");
-      const r=await fetch(ticket.url,{cache:"no-store"});
-      if(!r.ok)throw new Error("Felhő GTFS HTTP "+r.status+" (lehet, hogy még nincs feltöltve).");
-      const blob=await r.blob(),file=new File([blob],ticket.filename||provider+".zip",{type:"application/zip"});
+      const key=$id("gtfsCloudKey")?.value||"";if(!key.trim())throw new Error("Írd be a felhő-hozzáférési kulcsot.");
+      if(el)el.textContent=provider+" GTFS: privát felhőtárból letöltés…";
+      const r=await fetch("/api/gtfs-download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider,adminKey:key})});
+      if(!r.ok){const data=await r.json().catch(()=>({}));throw new Error(data.error||("HTTP "+r.status));}
+      const blob=await r.blob(),file=new File([blob],provider+".zip",{type:"application/zip"});
       if(el)el.textContent=provider+" GTFS letöltve ("+(blob.size/1048576).toFixed(1)+" MB), ellenőrzés és helyi mentés…";
       let ok=false;
       if(provider==="BKK"&&typeof window.loadBkkGtfs==="function")ok=await window.loadBkkGtfs(file)!==false;
