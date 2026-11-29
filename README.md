@@ -1,3 +1,5 @@
+FIX  42  2026.11.29   Vasárnap  13.58-kor
+FIX 42   2026.11.29   Vasárnap   13.58
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -10,7 +12,7 @@
 
 <meta name="theme-color" content="#071018">
 
-<title>ATTILA KÖZLEKEDÉS – FIX41 · 4 GTFS-SZOLGÁLTATÓ + 24 MEGŐRZÖTT ÉS BŐVÍTHETŐ MEGÁLLÓ-URL</title>
+<title>ATTILA KÖZLEKEDÉS – FIX42 · JÁRMŰPANEL JAVÍTÁSOK · WIN10 / IPHONE XR</title>
 
 <link
   rel="stylesheet"
@@ -857,7 +859,7 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
 <div id="header">
 
   <div class="title">
-    🚍 ATTILA KÖZLEKEDÉS – FIX30 · MÁTRIX + BALHÉ + FŐNÖK + IPHONE GTFS + PDF TÁR
+    🚍 ATTILA KÖZLEKEDÉS – FIX41 · MÁTRIX + BALHÉ + FŐNÖK + GTFS KÖZÖS FELHŐ + PDF TÁR
   </div>
 
   <div id="feedBadge" class="badge warn">
@@ -945,7 +947,7 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
   <a href="https://vonatinfo.kozlekedesiklub.hu/" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:7px 10px;border:1px solid #c98cff;border-radius:8px;color:#f0dcff">VONATINFO ↗</a>
   <a href="https://utas.hu/?map=9/47.82045/18.91772" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:7px 10px;border:1px solid #c98cff;border-radius:8px;color:#f0dcff">UTAS TÉRKÉP ↗</a>
   <a href="https://futar.bkk.hu/?map=15/47.59909/19.05064" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:7px 10px;border:1px solid #55aaff;border-radius:8px;color:#d9f0ff">BKK FUTÁR ↗</a>
-  <button id="fix31StopLinkToggle" type="button" aria-haspopup="dialog" aria-controls="fix31StopLinksOverlay" style="display:inline-block;padding:7px 10px;border-radius:8px;cursor:pointer">📍 MEGÁLLÓLINKTÁR · 24 + ÚJ GTFS URL ↗</button>
+  <button id="fix31StopLinkToggle" type="button" aria-haspopup="dialog" aria-controls="fix31StopLinksOverlay" style="display:inline-block;padding:7px 10px;border-radius:8px;cursor:pointer">📍 GYORS MEGÁLLÓK · 24 URL ↗</button>
 </nav>
 
 
@@ -956,7 +958,7 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
       <button id="fix31StopLinksClose" type="button">✕ BEZÁRÁS</button>
       <input id="fix31StopLinksSearch" type="search" placeholder="Megálló neve, iránya vagy stop ID…" autocomplete="off" aria-label="Gyors megállólinkek keresése">
     </div>
-    <div id="fix31StopLinksCount">24 eredeti megálló-URL · új GTFS-megállók automatikus hozzáfűzése</div>
+    <div id="fix31StopLinksCount">24 előre megadott megállóhivatkozás · megnyitás külön böngészőlapon</div>
     <div id="fix31StopLinksGrid">
 <a class="fix31StopLink" data-stop-search="vörösvári út és bécsi út sarok kifelé f00680" href="https://realtimenext.hu/embed/bkv/stops/F00680/schedule" target="_blank" rel="noopener noreferrer" aria-label="Vörösvári út és Bécsi út sarok – Kifelé megnyitása új lapon"><strong>Vörösvári út és Bécsi út sarok</strong><span>Kifelé</span><em>GTFS / stop ID: F00680 · MENETREND MEGNYITÁSA ↗</em></a>
 <a class="fix31StopLink" data-stop-search="vörösvári út és bécsi út sarok minden irányba csf00680" href="https://realtimenext.hu/embed/bkv/stops/CSF00680/schedule" target="_blank" rel="noopener noreferrer" aria-label="Vörösvári út és Bécsi út sarok – Minden irányba megnyitása új lapon"><strong>Vörösvári út és Bécsi út sarok</strong><span>Minden irányba</span><em>GTFS / stop ID: CSF00680 · MENETREND MEGNYITÁSA ↗</em></a>
@@ -984,10 +986,10 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
 <a class="fix31StopLink" data-stop-search="szentendre, hév-állomás menetrend 09142223" href="https://realtimenext.hu/embed/bkv/stops/09142223/schedule" target="_blank" rel="noopener noreferrer" aria-label="Szentendre, HÉV-állomás – Menetrend megnyitása új lapon"><strong>Szentendre, HÉV-állomás</strong><span>Menetrend</span><em>GTFS / stop ID: 09142223 · MENETREND MEGNYITÁSA ↗</em></a>
     </div>
     <div id="fix31StopLinksEmpty">Nincs ilyen megálló a gyorslinkek között.</div>
-    <p id="fix31StopLinksNote">A 24 eredeti BKK/Realtimenext hivatkozás változatlan. Az új BKK-megállók RealtimeNext oldalt nyitnak; a VOLÁN, MÁV és Gyermekvasút megállók saját GTFS stop_id alapján az alkalmazás állomási indulási jegyzékét nyitják meg. MÁV-nál a hivatalos mikorindul.hu állomási lap, VOLÁN-nál az EMMA élő kereső is külön elérhető. A hiányzó vagy nem betöltött menetrend helyén NINCS ADAT jelenik meg.</p>
+    <p id="fix31StopLinksNote">A hivatkozások a megadott RealtimeNext-címeket nyitják meg. A tényleges indulási percek és az oldal elérhetősége a külső szolgáltató aktuális adatától függ; az Attila Közlekedés nem helyettesíti és nem hamisítja ezeket az adatokat. A külön lapon megnyitott oldal bezárásával visszatérhetsz az alkalmazáshoz.</p>
   </div>
 </section>
-<script id="fix31-stop-links-library-js">
+<script id="fix31-stop-url-library-js">
 (()=>{
  const overlay=document.getElementById('fix31StopLinksOverlay');
  const open=document.getElementById('fix31StopLinkToggle');
@@ -997,128 +999,15 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
  const empty=document.getElementById('fix31StopLinksEmpty');
  const count=document.getElementById('fix31StopLinksCount');
  if(!overlay||!open||!close||!search||!grid)return;
- const knownGyermekvasut=[
-  {id:'005546847',name:'Hűvösvölgy'},
-  {id:'005546854',name:'Hárs-hegy'},
-  {id:'005546862',name:'Szépjuhászné'},
-  {id:'005546870',name:'Jánoshegy'},
-  {id:'005546888',name:'Virágvölgy'},
-  {id:'005546896',name:'Csillebérc'},
-  {id:'005546904',name:'Normafa'},
-  {id:'005546912',name:'Széchenyi-hegy'}
- ];
- const legacyIds=new Set([...grid.querySelectorAll('.fix31StopLink')].map(a=>{const m=(a.getAttribute('href')||'').match(/\/stops\/([^/]+)\/schedule/i);return m?decodeURIComponent(m[1]).toLowerCase():'';}));
- const norm=v=>String(v||'').toLocaleLowerCase('hu-HU').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- const safe=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
- let records=new Map(),rendered=new Set();
- function urlForStop(id){return 'https://realtimenext.hu/embed/bkv/stops/'+encodeURIComponent(String(id))+'/schedule';}
- function addRecord(provider,stop,sourceLabel,providerKey){
-  const id=String(stop?.id||'').trim(),name=String(stop?.name||'').trim();if(!id||!name)return;
-  if((provider==='BKV/BKK'||provider==='BKV')&&legacyIds.has(id.toLowerCase()))return;
-  const key=(providerKey||provider)+'|'+id.toLowerCase();
-  if(!records.has(key)){
-   const code=String(stop.code||''),source=sourceLabel||'GTFS';
-   records.set(key,{provider,id,name,code,sourceLabel:source,providerKey:providerKey||provider,
-    lat:Number.isFinite(+stop.lat)?+stop.lat:NaN,lon:Number.isFinite(+stop.lon)?+stop.lon:NaN,
-    searchText:norm([name,id,code,provider,source].join(' '))});
-  }
- }
- function refreshRecords(){
-  const providers=window.__ATTILA_COMMON_PROVIDERS||{};
-  for(const [key,p] of Object.entries(providers))if(p&&p.loaded&&Array.isArray(p.stops))for(const stop of p.stops)addRecord(p.name||key,stop,'GTFS',key);
-  for(const stop of knownGyermekvasut)addRecord('Gyermekvasút',stop,'ismert GTFS stop ID','GYERMEKVASUT');
- }
- function slugStation(name){
-  return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-   .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
- }
- function boardButton(r){
-  const b=document.createElement('button');b.type='button';b.className='fix31OpenStationBoard';
-  b.dataset.provider=r.providerKey;b.dataset.stop=r.id;
-  b.textContent='ÁLLOMÁSI INDULÁSI JEGYZÉK · GTFS ↗';
-  b.style.cssText='display:block;width:100%;margin-top:7px;padding:8px 9px;border:1px solid #48a878;border-radius:7px;background:#092719;color:#caffd8;text-align:left;font-size:12px;font-weight:900;cursor:pointer';
-  return b;
- }
- function makeCard(r){
-  const card=document.createElement('div');card.className='fix31StopLink fix31DynamicStopLink';
-  card.dataset.stopSearch=norm([r.name,r.id,r.code,r.provider,r.sourceLabel].join(' '));
-  card.setAttribute('aria-label',r.name+' – '+r.provider+' állomási indulási jegyzék');
-  if(r.providerKey==='BKV'){
-   const primary=document.createElement('a');primary.target='_blank';primary.rel='noopener noreferrer';primary.href=urlForStop(r.id);
-   primary.style.cssText='display:flex;flex-direction:column;gap:4px;color:inherit;text-decoration:none;min-width:0';
-   primary.innerHTML='<strong>'+safe(r.name)+'</strong><span>'+safe(r.provider)+'</span><em>GTFS / stop ID: '+safe(r.id)+' · REALTIMENEXT MENETREND ↗</em>';
-   card.appendChild(primary);
-  }else{
-   const head=document.createElement('div');head.style.cssText='display:flex;flex-direction:column;gap:4px;min-width:0';
-   head.innerHTML='<strong>'+safe(r.name)+'</strong><span>'+safe(r.provider)+'</span><em>GTFS / stop ID: '+safe(r.id)+' · '+(r.providerKey==='GYERMEKVASUT'?'GYERMEKVASÚT':'SZOLGÁLTATÓI GTFS')+'</em>';
-   card.appendChild(head);
-   card.appendChild(boardButton(r));
-   if(r.providerKey==='MAV'){
-    const official=document.createElement('a');official.href='https://mikorindul.hu/'+encodeURIComponent(slugStation(r.name));
-    official.target='_blank';official.rel='noopener noreferrer';official.textContent='HIVATALOS MÁV ÁLLOMÁSI INDULÁSI JEGYZÉK ↗';
-    official.style.cssText='display:block;margin-top:6px;color:#c7e8ff;font-size:11px;font-weight:900;overflow-wrap:anywhere';
-    official.title=official.href;card.appendChild(official);
-   }else if(r.providerKey==='VOLAN'){
-    const live=document.createElement('a');live.href='https://emma.mav.hu/';live.target='_blank';live.rel='noopener noreferrer';
-    live.textContent='MÁVPlusz / EMMA · ÉLŐ JÁRATKERESŐ ↗';
-    live.style.cssText='display:block;margin-top:6px;color:#c7e8ff;font-size:11px;font-weight:900';
-    card.appendChild(live);
-    if(norm(r.name).includes('szentendre')){
-     const local=document.createElement('a');local.href='https://szentendre.hu/elet-a-varosban/kozlekedes-es-parkolas/buszmenetrend';
-     local.target='_blank';local.rel='noopener noreferrer';local.textContent='SZENTENDRE HIVATALOS HELYI BUSZMENETREND ↗';
-     local.style.cssText='display:block;margin-top:5px;color:#c7e8ff;font-size:11px;font-weight:900';
-     card.appendChild(local);
-    }
-   }else if(r.providerKey==='GYERMEKVASUT'){
-    const note=document.createElement('em');note.textContent='Az állomás saját indulási listája nyílik meg, nem a dátumkeresős főmenetrend. Ehhez Gyermekvasút GTFS ZIP szükséges.';
-    note.style.cssText='display:block;margin-top:5px;color:#b9e8c8;font-size:11px;line-height:1.35';card.appendChild(note);
-   }
-  }
-  return card;
- }
- function render(){
-  const q=norm(search.value.trim()),terms=q.split(/\s+/).filter(Boolean);
-  const staticCards=[...grid.querySelectorAll('.fix31StopLink:not(.fix31DynamicStopLink)')];
-  for(const card of staticCards){const hay=norm((card.dataset.stopSearch||'')+' '+card.textContent);card.hidden=!!q&&!terms.every(t=>hay.includes(t));}
-  grid.querySelectorAll('.fix31DynamicStopLink').forEach(n=>n.remove());rendered.clear();
-  const matches=[...records.values()].filter(r=>!q||terms.every(t=>r.searchText.includes(t)));
-  const chosen=q?matches.slice(0,250):matches.filter(r=>r.provider==='Gyermekvasút'&&r.sourceLabel==='ismert GTFS stop ID');
-  for(const r of chosen){const k=r.provider+'|'+r.id.toLowerCase();if(rendered.has(k))continue;rendered.add(k);grid.appendChild(makeCard(r));}
-  const visibleStatic=staticCards.filter(x=>!x.hidden).length,visible=visibleStatic+chosen.length;
-  if(empty)empty.style.display=visible?'none':'block';
-  if(count){const total=staticCards.length+matches.length;count.textContent=visible+' megjelenítve / '+total+' találat · 24 eredeti URL megőrizve. Új GTFS-megálló kereséséhez írd be a nevét vagy stop ID-jét; legfeljebb 250 találat jelenik meg egyszerre.';}
- }
- function refresh(){refreshRecords();render();}
- document.addEventListener('click',e=>{
-  const b=e.target.closest?.('.fix31OpenStationBoard');if(!b)return;
-  e.preventDefault();e.stopPropagation();
-  const provider=b.dataset.provider,stop=b.dataset.stop;
-  overlay.hidden=true;document.body.style.overflow='';
-  const target=document.getElementById('commonStopDepartures');
-  const panel=document.getElementById('commonStopPanel');
-  const providers=window.__ATTILA_COMMON_PROVIDERS||{},source=providers[provider];
-  const selected=source&&Array.isArray(source.stops)?source.stops.find(x=>String(x.id)===String(stop)):null;
-  if(!source||!source.loaded||!selected){
-   if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
-   if(target)target.innerHTML='<section style="border:1px solid #a87935;border-radius:10px;padding:12px;background:#171006;color:#ffe2ad"><b>ÁLLOMÁSI INDULÁSI JEGYZÉK – NINCS ADAT</b><p class="small">A(z) '+safe(provider)+' GTFS-menetrend nincs betöltve ehhez az állomáshoz. Töltsd fel a megfelelő szolgáltatói GTFS ZIP-et, majd nyisd meg újra ezt az állomást.</p><p class="small">GTFS stop_id: '+safe(stop)+'</p><button type="button" id="closeCommonDepartures">BEZÁRÁS</button></section>';
-   return;
-  }
-  if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
-  const trigger=document.createElement('button');trigger.type='button';trigger.className='commonStopDepartBtn';
-  trigger.dataset.provider=provider;trigger.dataset.stop=stop;trigger.style.display='none';
-  document.body.appendChild(trigger);trigger.click();trigger.remove();
-  if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'nearest'}),180);
- });
-
- function show(){overlay.hidden=false;document.body.style.overflow='hidden';refresh();search.focus();}
+ const cards=[...grid.querySelectorAll('.fix31StopLink')];
+ function show(){overlay.hidden=false;document.body.style.overflow='hidden';search.focus();}
  function hide(){overlay.hidden=true;document.body.style.overflow='';open.focus();}
+ function filter(){const q=search.value.trim().toLocaleLowerCase('hu-HU');let visible=0;for(const card of cards){const yes=!q||card.dataset.stopSearch.includes(q);card.hidden=!yes;if(yes)visible++;}if(empty)empty.style.display=visible?'none':'block';if(count)count.textContent=visible+' / '+cards.length+' megállóhivatkozás · külön böngészőlapon nyílik meg';}
  open.addEventListener('click',show);close.addEventListener('click',hide);
  overlay.addEventListener('click',e=>{if(e.target===overlay)hide();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)hide();});
- search.addEventListener('input',render);
- window.addEventListener('attila:gtfs-updated',refresh);
- document.addEventListener('DOMContentLoaded',refresh);
- refresh();
+ search.addEventListener('input',filter);
+ filter();
 })();
 </script>
 
@@ -1428,7 +1317,7 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
         BKV/BKK + VOLÁN + MÁV megállók keresése. A találatok csak a ténylegesen betöltött GTFS-adatokból jelennek meg.
       </div>
       <div class="searchGrid">
-        <input id="commonStopSearch" class="wide" placeholder="Megálló név / GTFS stop_id / stop_code">
+        <input id="commonStopSearch" class="wide" placeholder="Megálló név / GTFS stop_id / stop_code"><div class="small wide">Prefix-azonosítás: F · FCS · CS · CSF. Azonos számsor esetén több szolgáltatói találatot mutat, nem választ találomra.</div>
         <button id="commonStopSearchBtn" type="button">KERESÉS</button>
         <label class="small" style="display:flex;align-items:center;gap:6px">
           BKK GTFS ZIP (helyi) <input id="bkkGtfsLocalFile" type="file" accept=".zip,application/zip,application/x-zip-compressed">
@@ -1439,12 +1328,18 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
         <label class="small" style="display:flex;align-items:center;gap:6px">
           MÁV GTFS ZIP <input id="mavGtfsFile" type="file" accept=".zip">
         </label>
-        <label class="small" style="display:flex;align-items:center;gap:6px">
-          GYERMEKVASÚT GTFS ZIP <input id="gyermekvasutGtfsFile" type="file" accept=".zip,application/zip,application/x-zip-compressed">
-        </label>
-        <label class="small" style="display:flex;align-items:center;gap:6px">
-          MENETREND DÁTUMA <input id="commonStopServiceDate" type="date" aria-label="Menetrend vizsgált dátuma">
-        </label>
+        <div class="wide" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin-top:8px;padding:9px;border:1px solid #2e596e;border-radius:9px;background:#07141c">
+          <div class="small wide"><b>☁️ KÖZÖS GTFS FELHŐTÁR</b> · privát tároló · BKK/BKV, VOLÁN és MÁV külön ZIP-ként</div>
+          <label class="small wide">Felhő-hozzáférési kulcs (csak ezen a munkameneten belül)
+            <input id="gtfsCloudKey" type="password" autocomplete="off" placeholder="Felhőkulcs beírása" style="width:100%;margin-top:4px">
+          </label>
+          <select id="gtfsCloudProvider" aria-label="GTFS szolgáltató" style="min-width:0">
+            <option value="BKK">BKK / BKV</option><option value="VOLAN">VOLÁN</option><option value="MAV">MÁV</option>
+          </select>
+          <button id="gtfsCloudUploadBtn" type="button">FELTÖLTÉS A FELHŐBE</button>
+          <button id="gtfsCloudDownloadBtn" type="button">LETÖLTÉS A FELHŐBŐL</button>
+          <div id="gtfsCloudStatus" class="small wide" aria-live="polite">A közös tár biztonságos kapcsolatra vár. A felhőbe csak sikeresen beolvasott GTFS kerülhet.</div>
+        </div>
       </div>
       <div id="commonStopStatus" class="small" style="margin-top:8px">BKV/BKK: betöltés alatt • VOLÁN: nincs betöltött GTFS • MÁV: nincs betöltött GTFS</div>
       <div id="gtfsImportProgress" aria-live="polite"></div>
@@ -1519,7 +1414,7 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
       <div><b>🟤 MÁV</b><strong id="fix32MavCount">NINCS ADAT</strong></div>
       <div><b>🟢 GYERMEKVASÚT</b><strong id="fix32GyermekCount">NINCS ADAT</strong></div>
     </div>
-    <p class="small">A járműlistából kiválasztott jármű részletes adatlapja itt jelenik meg. Az ismeretlen mezők értéke NINCS ADAT marad.</p>
+    <p class="small">BKK/BKV · 18 MEZŐS JÁRMŰADATLAP. A hiányzó forrásérték NINCS ADAT marad; a négy kiemelt mező sorrendje: FORGALMI → ALACSONYPADLÓS → JÁRMŰTÍPUS → ELTÉRÉS.</p>
     <div id="fix32SelectedVehicle" class="fix32VehicleFields"><div class="fix32VehicleEmpty">Válassz ki egy valódi járműkártyát a járműlistából.</div></div>
     <div id="fix32ProviderVehicleLists" class="fix32ProviderLists">
       <div><h4>🔵 BKK / BKV · VALÓS JÁRMŰVEK</h4><div id="fix32BkkVehicles">NINCS ADAT</div></div>
@@ -1636,38 +1531,14 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
       </div>
 
       <div class="radiusGrid">
-
-        <button data-radius="0.1">
-          100 m
-        </button>
-
-        <button data-radius="0.2">
-          200 m
-        </button>
-
-        <button data-radius="1">
-          1 km
-        </button>
-
-        <button data-radius="2.5">
-          2,5 km
-        </button>
-
-        <button data-radius="5">
-          5,0 km
-        </button>
-
-        <button data-radius="10">
-          10,0 km
-        </button>
-
-        <button
-          data-radius="all"
-          class="active"
-        >
-          ÖSSZES
-        </button>
-
+        <button data-radius="0.2">200 m</button>
+        <button data-radius="0.5">500 m</button>
+        <button data-radius="1">1 km</button>
+        <button data-radius="2">2 km</button>
+        <button data-radius="5">5 km</button>
+        <button data-radius="10">10 km</button>
+        <button data-radius="over11">11 km FELETT</button>
+        <button data-radius="all" class="active">ÖSSZES</button>
       </div>
 
       <div class="small" style="margin-top:12px;font-weight:800">KÜLÖN TERÜLETI KERESÉS</div>
@@ -6132,33 +6003,12 @@ function matchesFilters(
     if(!Number.isFinite(d) || d > OBUDA_COVERAGE_RADIUS_KM) return false;
   }
 
-  if(
-    regionMode !== "obuda" &&
-    Number.isFinite(
-      radiusMode
-    )
-  ){
-
-    if(
-      !Number.isFinite(
-        item.gpsDistanceKm
-      )
-    ){
-
-      return false;
-
+  if(regionMode !== "obuda") {
+    if(radiusMode === "over11") {
+      if(!Number.isFinite(item.gpsDistanceKm) || item.gpsDistanceKm <= 11) return false;
+    } else if(Number.isFinite(radiusMode)) {
+      if(!Number.isFinite(item.gpsDistanceKm) || item.gpsDistanceKm > radiusMode) return false;
     }
-
-
-    if(
-      item.gpsDistanceKm >
-      radiusMode
-    ){
-
-      return false;
-
-    }
-
   }
 
 
@@ -6234,12 +6084,7 @@ function setRadius(
           btn.dataset.radius;
 
 
-        const active =
-          (
-            v === "all" &&
-            mode === Infinity
-          ) ||
-          Number(v) === mode;
+        const active = v === "all" ? mode === Infinity : v === "over11" ? mode === "over11" : Number(v) === mode;
 
 
         btn.classList.toggle(
@@ -6445,11 +6290,11 @@ function buildPopup(item){
       <div class="pf"><b>MEGÁLLÓ</b><span>${escapeHtml(stopDisplay(item))}</span></div>
       <div class="pf"><b>STOP ID</b><span>${escapeHtml(val(item.stopId))}</span></div>
       <div class="pf"><b>STOP SORREND</b><span>${escapeHtml(val(item.stopSequence))}</span></div>
-      <div class="pf"><b>ELTÉRÉS</b><span class="pdelay">${delay}</span></div>
-      <div class="pf"><b>JÁRMŰTÍPUS</b><span>${escapeHtml(val(item.vehicleType))}</span></div>
-      <div class="pf"><b>ALACSONYPADLÓS</b><span>${escapeHtml(lowFloor)}</span></div>
-      <div class="pf"><b>RENDSZÁM</b><span>${escapeHtml(val(item.licensePlate))}</span></div>
       <div class="pf"><b>FORGALMI</b><span>${escapeHtml(val(item.forgalmi))}</span></div>
+      <div class="pf"><b>ALACSONYPADLÓS</b><span>${escapeHtml(lowFloor)}</span></div>
+      <div class="pf"><b>JÁRMŰTÍPUS</b><span>${escapeHtml(val(item.vehicleType))}</span></div>
+      <div class="pf"><b>ELTÉRÉS</b><span class="pdelay">${delay}</span></div>
+      <div class="pf"><b>RENDSZÁM</b><span>${escapeHtml(val(item.licensePlate))}</span></div>
       <div class="pf"><b>SEBESSÉG</b><span>${escapeHtml(speedText(item.speedKmh))}</span></div>
       <div class="pf"><b>SAJÁT GPS</b><span>${escapeHtml(kmText(item.gpsDistanceKm))}</span></div>
       <div class="pf"><b>TRIP</b><span>${escapeHtml(val(item.tripId))}</span></div>
@@ -7334,11 +7179,11 @@ function vehicleCard(
     <div class="field"><b>MEGÁLLÓ</b><span>${escapeHtml(stopDisplay(item))}</span></div>
     <div class="field"><b>STOP ID</b><span>${escapeHtml(val(item.stopId))}</span></div>
     <div class="field"><b>STOP SORREND</b><span>${escapeHtml(val(item.stopSequence))}</span></div>
-    <div class="field"><b>ELTÉRÉS</b><span>${delay}</span></div>
-    <div class="field"><b>JÁRMŰTÍPUS</b><span>${escapeHtml(val(item.vehicleType))}</span></div>
-    <div class="field"><b>ALACSONYPADLÓS</b><span>${escapeHtml(lowFloor)}</span></div>
-    <div class="field"><b>RENDSZÁM</b><span>${escapeHtml(val(item.licensePlate))}</span></div>
     <div class="field"><b>FORGALMI</b><span>${escapeHtml(val(item.forgalmi))}</span></div>
+    <div class="field"><b>ALACSONYPADLÓS</b><span>${escapeHtml(lowFloor)}</span></div>
+    <div class="field"><b>JÁRMŰTÍPUS</b><span>${escapeHtml(val(item.vehicleType))}</span></div>
+    <div class="field"><b>ELTÉRÉS</b><span>${delay}</span></div>
+    <div class="field"><b>RENDSZÁM</b><span>${escapeHtml(val(item.licensePlate))}</span></div>
     <div class="field"><b>SEBESSÉG</b><span>${escapeHtml(speedText(item.speedKmh))}</span></div>
     <div class="field"><b>SAJÁT GPS</b><span>${escapeHtml(kmText(item.gpsDistanceKm))}</span></div>
     <div class="field"><b>TRIP</b><span>${escapeHtml(val(item.tripId))}</span></div>
@@ -7786,7 +7631,7 @@ async function runFonok(){
     {label:"🚌 Közös megállókereső",ids:["commonStopPanel","commonStopSearch","commonStopSearchBtn","commonStopResults"]},
     {label:"🚨 BALHÉ – BKK/VOLÁN/MÁV/Gyermekvasút panelek",ids:["balheDashboard","balheBKKEvents","balheVOLANEvents","balheMAVEvents","balheGYERMEKVASUTEvents"]},
     {label:"▣ MÁTRIX kapcsoló és négy mód",ids:["attilaMatrixPower","attilaMatrixMode","attilaMatrixStatus"]},
-    {label:"📍 24 eredeti + bővíthető GTFS megálló-URL",ids:["fix31StopLinkToggle","fix31StopLinksOverlay","fix31StopLinksSearch","fix31StopLinksGrid"]},
+    {label:"📍 24 RealtimeNext gyors megállóhivatkozás",ids:["fix31StopLinkToggle","fix31StopLinksOverlay","fix31StopLinksSearch","fix31StopLinksGrid"]},
     {label:"📍 GPS kezelőgomb és státusz",ids:["gpsBtn","gpsBadge","gpsLat","gpsLon","gpsAcc"]},
     {label:"🗺️ Térkép és járműlista",ids:["map","vehicleList","vehicleCount"]}
   ];
@@ -7943,15 +7788,7 @@ function bindButtons(){
               btn.dataset.radius;
 
 
-            setRadius(
-
-              value === "all"
-                ?
-                Infinity
-                :
-                Number(value)
-
-            );
+            setRadius(value === "all" ? Infinity : value === "over11" ? "over11" : Number(value));
 
           }
         );
@@ -8293,8 +8130,7 @@ window.extractFutarVehicles = function(json){
   const commonProviders = {
     BKV: {name:"BKV/BKK", icon:"🔵", stops:[], loaded:true, zip:null, blob:null, zipPromise:null, scheduleCache:new Map(), tripMap:null, routeMap:null, stopTimesText:null, stopTimesPromise:null},
     VOLAN: {name:"VOLÁN", icon:"🟠", stops:[], loaded:false, zip:null, blob:null, zipPromise:null, scheduleCache:new Map(), tripMap:null, routeMap:null, stopTimesText:null, stopTimesPromise:null},
-    MAV: {name:"MÁV", icon:"🟤", stops:[], loaded:false, zip:null, blob:null, zipPromise:null, scheduleCache:new Map(), tripMap:null, routeMap:null, stopTimesText:null, stopTimesPromise:null},
-    GYERMEKVASUT: {name:"Gyermekvasút", icon:"🟢", stops:[], loaded:false, zip:null, blob:null, zipPromise:null, scheduleCache:new Map(), tripMap:null, routeMap:null, stopTimesText:null, stopTimesPromise:null}
+    MAV: {name:"MÁV", icon:"🟤", stops:[], loaded:false, zip:null, blob:null, zipPromise:null, scheduleCache:new Map(), tripMap:null, routeMap:null, stopTimesText:null, stopTimesPromise:null}
   };
   function norm(v){return String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[-–—_.,;:/()]/g," ").replace(/\s+/g," ").trim();}
   function haversineM(a,b,c,d){const R=6371000,p1=a*Math.PI/180,p2=c*Math.PI/180,dp=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180;const x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
@@ -8311,16 +8147,14 @@ window.extractFutarVehicles = function(json){
     const pick=(...keys)=>{for(const k of keys){const v=normalized[k];if(v!==undefined&&v!==null&&String(v).trim()!=="")return v;}return "";};
     const id=String(pick("stop_id","stopid")).trim();
     const name=String(pick("stop_name","stopname","name")).trim();
-    const latRaw=String(pick("stop_lat","stop_latitude","latitude")).trim();
-    const lonRaw=String(pick("stop_lon","stop_lng","stop_longitude","longitude")).trim();
-    const lat=latRaw===""?NaN:Number(latRaw), lon=lonRaw===""?NaN:Number(lonRaw);
-    if(!id||!name)return null;
-    const validCoords=Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;
-    return{id,name,code:String(pick("stop_code","stopcode")).trim(),parentId:String(pick("parent_station","parentstation")).trim(),locationType:String(pick("location_type","locationtype")).trim(),lat:validCoords?lat:NaN,lon:validCoords?lon:NaN,gtfsField:"stops.txt:stop_id"};
+    const lat=Number(String(pick("stop_lat","stop_latitude","latitude")).trim());
+    const lon=Number(String(pick("stop_lon","stop_lng","stop_longitude","longitude")).trim());
+    if(!id||!name||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return null;
+    return{id,name,code:String(pick("stop_code","stopcode")).trim(),parentId:String(pick("parent_station","parentstation")).trim(),locationType:String(pick("location_type","locationtype")).trim(),lat,lon,gtfsField:"stops.txt:stop_id"};
   }
-  function updateStatus(){const e=document.getElementById("commonStopStatus");if(!e)return;const label=k=>commonProviders[k].loaded?commonProviders[k].stops.length.toLocaleString("hu-HU")+" megálló":"nincs betöltött GTFS";e.textContent="BKV/BKK: "+(commonProviders.BKV.stops.length?commonProviders.BKV.stops.length.toLocaleString("hu-HU")+" megálló":"nincs")+" • VOLÁN: "+label("VOLAN")+" • MÁV: "+label("MAV")+" • Gyermekvasút: "+label("GYERMEKVASUT");}
+  function updateStatus(){const e=document.getElementById("commonStopStatus");if(!e)return;e.textContent="BKV/BKK: "+(commonProviders.BKV.stops.length?commonProviders.BKV.stops.length.toLocaleString("hu-HU")+" megálló":"nincs")+" • VOLÁN: "+(commonProviders.VOLAN.loaded?commonProviders.VOLAN.stops.length.toLocaleString("hu-HU")+" megálló":"nincs betöltött GTFS")+" • MÁV: "+(commonProviders.MAV.loaded?commonProviders.MAV.stops.length.toLocaleString("hu-HU")+" megálló":"nincs betöltött GTFS");}
   let lastBkkSource=null,lastBkkLength=-1,lastNearestGpsKey="";
-  function syncBkk(){let changed=false;try{const src=Array.isArray(gtfsStops)?gtfsStops:null;const len=src?src.length:0;if(src&&(src!==lastBkkSource||len!==lastBkkLength)){commonProviders.BKV.stops=src.map(s=>({id:String(s.id||""),name:String(s.name||""),code:String(s.code||""),parentId:String(s.parentId||""),locationType:String(s.locationType||""),lat:Number.isFinite(+s.lat)?+s.lat:NaN,lon:Number.isFinite(+s.lon)?+s.lon:NaN})).filter(s=>s.id&&s.name);lastBkkSource=src;lastBkkLength=len;changed=true;}const z=window.__ATTILA_BKK_GTFS_ZIP__;if(window.__ATTILA_BKK_GTFS_BLOB__)commonProviders.BKV.blob=window.__ATTILA_BKK_GTFS_BLOB__;if(z&&commonProviders.BKV.zip!==z){commonProviders.BKV.zip=z;commonProviders.BKV.scheduleCache.clear();commonProviders.BKV.tripMap=null;commonProviders.BKV.routeMap=null;changed=true;}}catch(e){}const g=gps(),gk=g?(g.lat.toFixed(4)+","+g.lon.toFixed(4)):"NO_GPS";if(changed||gk!==lastNearestGpsKey){lastNearestGpsKey=gk;updateStatus();renderNearest();if(changed){try{window.dispatchEvent(new CustomEvent("attila:gtfs-updated",{detail:{provider:"BKV",count:commonProviders.BKV.stops.length}}));}catch(e){}}}}
+  function syncBkk(){let changed=false;try{const src=Array.isArray(gtfsStops)?gtfsStops:null;const len=src?src.length:0;if(src&&(src!==lastBkkSource||len!==lastBkkLength)){commonProviders.BKV.stops=src.map(s=>({id:String(s.id||""),name:String(s.name||""),code:String(s.code||""),parentId:String(s.parentId||""),locationType:String(s.locationType||""),lat:+s.lat,lon:+s.lon})).filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon));lastBkkSource=src;lastBkkLength=len;changed=true;}const z=window.__ATTILA_BKK_GTFS_ZIP__;if(window.__ATTILA_BKK_GTFS_BLOB__)commonProviders.BKV.blob=window.__ATTILA_BKK_GTFS_BLOB__;if(z&&commonProviders.BKV.zip!==z){commonProviders.BKV.zip=z;commonProviders.BKV.scheduleCache.clear();commonProviders.BKV.tripMap=null;commonProviders.BKV.routeMap=null;changed=true;}}catch(e){}const g=gps(),gk=g?(g.lat.toFixed(4)+","+g.lon.toFixed(4)):"NO_GPS";if(changed||gk!==lastNearestGpsKey){lastNearestGpsKey=gk;updateStatus();renderNearest();}}
   function readZipBlob(blob){
     if(blob&&typeof blob.arrayBuffer==="function")return blob.arrayBuffer();
     return new Promise((resolve,reject)=>{try{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error||new Error("iPhone fájlolvasási hiba"));r.onabort=()=>reject(new Error("ZIP beolvasás megszakadt"));r.readAsArrayBuffer(blob);}catch(e){reject(e);}});
@@ -8332,7 +8166,7 @@ window.extractFutarVehicles = function(json){
     if(p.zipPromise)return p.zipPromise;
     p.zipPromise=(async()=>{
       // Egyszerre egy nagy VOLÁN/MÁV archívumot bontunk ki; a másik szolgáltató ZIP-objektumát elengedjük.
-      for(const key of ["VOLAN","MAV","GYERMEKVASUT"]){const other=commonProviders[key];if(other!==p)other.zip=null;}
+      for(const key of ["VOLAN","MAV"]){const other=commonProviders[key];if(other!==p)other.zip=null;}
       await yieldForPaint();
       const bytes=await readZipBlob(p.blob);
       if(!bytes||bytes.byteLength<22)throw new Error("Üres vagy sérült ZIP-fájl.");
@@ -8356,20 +8190,20 @@ window.extractFutarVehicles = function(json){
       await yieldForPaint();
       const rows=parseCsv(text);const stops=[];
       for(let i=0;i<rows.length;i++){const st=stopFromRow(rows[i]);if(st)stops.push(st);if(i&&i%6000===0)await yieldForPaint();}
-      if(!stops.length)throw new Error("A stops.txt beolvasható, de nem tartalmaz érvényes stop_id + stop_name párt.");
+      if(!stops.length)throw new Error("A stops.txt beolvasható, de nincs benne használható koordinátás megálló.");
       p.stops=stops;p.loaded=true;p.blob=file;p.zip=null;p.zipPromise=null;p.scheduleCache.clear();p.tripMap=null;p.routeMap=null;p.stopTimesText=null;p.stopTimesPromise=null;p.key=key;
       updateStatus();renderNearest();runSearch();
       if(progress)progress.innerHTML="<b>"+p.name+" GTFS SIKERES.</b><br>Megálló: "+stops.length.toLocaleString("hu-HU")+" · ZIP: "+(Number(file.size||0)/1048576).toFixed(1)+" MB · a menetrendi fájlok külön, csak igény esetén nyílnak meg.";
       if(typeof logLine==="function")logLine(p.name+" GTFS OK: "+stops.length.toLocaleString("hu-HU")+" megálló. Teljes ZIP nincs kibontva a RAM-ban.");
       try{window.dispatchEvent(new CustomEvent("attila:gtfs-updated",{detail:{provider:key,count:stops.length}}));}catch(e){}
       return true;
-    }catch(e){updateStatus();if(progress){progress.classList.add("active");progress.textContent=p.name+" GTFS HIBA: "+(e?.message||String(e))+" · A korábban sikeresen betöltött adatok változatlanul megmaradtak.";}if(typeof logLine==="function")logLine(p.name+" GTFS HIBA: "+(e?.message||e)+"; korábbi érvényes adatok megőrizve.");return false;}
+    }catch(e){p.loaded=false;p.stops=[];p.zip=null;updateStatus();if(progress){progress.classList.add("active");progress.textContent=p.name+" GTFS HIBA: "+(e?.message||String(e));}if(typeof logLine==="function")logLine(p.name+" GTFS HIBA: "+(e?.message||e));return false;}
   }
   function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[m]));}
   function fmtDist(d){return Number.isFinite(d)?(d>=1000?(d/1000).toLocaleString("hu-HU",{minimumFractionDigits:2,maximumFractionDigits:2})+" km":Math.round(d).toLocaleString("hu-HU")+" m"):"NINCS ADAT";}
   function rowHTML(p,s,dist,rank){const n=Number.isFinite(rank)?'<span style="display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;border-radius:50%;background:#263d4c;color:#fff;font-weight:900;margin-right:5px">'+rank+'</span>':'';if(p===commonProviders.MAV){return '<div style="padding:7px 5px;border-top:1px solid rgba(128,128,128,.25)">'+n+'<b>'+escapeHtml(s.name||"NINCS ADAT")+'</b><br><span class="small">GTFS: '+escapeHtml(s.id||"NINCS ADAT")+' · <b>'+fmtDist(dist)+'</b> légvonalban</span><br><button type="button" class="commonStopDepartBtn" data-provider="'+p.key+'" data-stop="'+escapeHtml(s.id)+'" style="margin-top:5px;padding:6px 9px">MENETREND / ÉLŐ ADAT</button></div>';}const code=s.code?" | stop_code: "+escapeHtml(s.code):"";return '<div style="padding:8px 6px;border-top:1px solid rgba(128,128,128,.25)">'+n+p.icon+' <b>'+escapeHtml(p.name)+" — "+escapeHtml(s.name||"NINCS ADAT")+'</b><br><span class="small">GTFS: '+escapeHtml(s.id||"NINCS ADAT")+code+' • <b>'+fmtDist(dist)+'</b> légvonalban</span><br><button type="button" class="commonStopDepartBtn" data-provider="'+p.key+'" data-stop="'+escapeHtml(s.id)+'" style="margin-top:6px;padding:7px 10px">INDULÁSOK + JÁRMŰADATOK</button></div>';}
-  function renderNearest(){const el=document.getElementById("userNearestStops");if(!el)return;const g=gps();if(!g){el.textContent="GPS-helyzet szükséges.";return;}const out=[];for(const key of ["BKV","VOLAN","MAV","GYERMEKVASUT"]){const p=commonProviders[key];p.key=key;if(!p.loaded||!p.stops.length){out.push('<section style="padding:9px 0;border-top:1px solid rgba(128,128,128,.25)"><b>'+p.icon+' '+p.name+' — NINCS ADAT</b><div class="small">Ehhez a szolgáltatóhoz még nincs betöltve használható, koordinátás megállólista.</div></section>');continue;}const seen=new Set();const ranked=p.stops.map(s=>({s,d:haversineM(g.lat,g.lon,s.lat,s.lon)})).filter(x=>Number.isFinite(x.d)&&Number.isFinite(x.s.lat)&&Number.isFinite(x.s.lon)&&Math.abs(x.s.lat)<=90&&Math.abs(x.s.lon)<=180).sort((a,b)=>a.d-b.d).filter(x=>{const k=String(x.s.id||"")+"|"+x.s.lat+"|"+x.s.lon;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,key==="MAV"?5:10);out.push('<section style="margin-top:9px;border:1px solid rgba(128,128,128,.28);border-radius:9px;padding:7px"><div style="font-weight:900;padding:3px 0 6px">'+p.icon+' '+p.name+' — '+(key==="MAV"?"5":"10")+' LEGKÖZELEBBI MEGÁLLÓ</div>'+(ranked.length?ranked.map((x,i)=>rowHTML(p,x.s,x.d,i+1)).join(''):'<div class="small">NINCS ADAT – nincs koordinátás megálló.</div>')+'</section>');}el.innerHTML=out.join("");}
-  function runSearch(){const q=norm(document.getElementById("commonStopSearch")?.value),el=document.getElementById("commonStopResults");if(!el)return;if(!q){el.innerHTML='<div class="small">Írj be megállónevet, GTFS stop_id-t vagy stop_code-ot.</div>';return;}const terms=q.split(" ").filter(Boolean),g=gps(),hits=[];for(const key of ["BKV","VOLAN","MAV","GYERMEKVASUT"]){const p=commonProviders[key];p.key=key;if(!p.loaded)continue;for(const s of p.stops){const hay=norm(s.name+" "+s.id+" "+s.code);if(terms.every(t=>hay.includes(t))){const d=g?haversineM(g.lat,g.lon,s.lat,s.lon):NaN;hits.push({p,s,d});}}}hits.sort((a,b)=>(Number.isFinite(a.d)?a.d:Infinity)-(Number.isFinite(b.d)?b.d:Infinity));const shown=hits.slice(0,50);if(!shown.length){el.innerHTML='<div class="small">NINCS ADAT – nincs ilyen találat a jelenleg betöltött GTFS-adatokban. Ellenőrizd, hogy mindhárom GTFS be van-e töltve.</div>';return;}el.innerHTML='<div class="small" style="margin-bottom:5px">Találatok: '+hits.length.toLocaleString("hu-HU")+' (első 50)</div>'+shown.map(x=>rowHTML(x.p,x.s,x.d)).join("");}
+  function renderNearest(){const el=document.getElementById("userNearestStops");if(!el)return;const g=gps();if(!g){el.textContent="GPS-helyzet szükséges.";return;}const out=[];for(const key of ["BKV","VOLAN","MAV"]){const p=commonProviders[key];p.key=key;if(!p.loaded||!p.stops.length){out.push('<section style="padding:9px 0;border-top:1px solid rgba(128,128,128,.25)"><b>'+p.icon+' '+p.name+' — NINCS ADAT</b><div class="small">Ehhez a szolgáltatóhoz még nincs betöltve használható, koordinátás megállólista.</div></section>');continue;}const seen=new Set();const ranked=p.stops.map(s=>({s,d:haversineM(g.lat,g.lon,s.lat,s.lon)})).filter(x=>Number.isFinite(x.d)&&Number.isFinite(x.s.lat)&&Number.isFinite(x.s.lon)&&Math.abs(x.s.lat)<=90&&Math.abs(x.s.lon)<=180).sort((a,b)=>a.d-b.d).filter(x=>{const k=String(x.s.id||"")+"|"+x.s.lat+"|"+x.s.lon;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,key==="MAV"?5:10);out.push('<section style="margin-top:9px;border:1px solid rgba(128,128,128,.28);border-radius:9px;padding:7px"><div style="font-weight:900;padding:3px 0 6px">'+p.icon+' '+p.name+' — '+(key==="MAV"?"5":"10")+' LEGKÖZELEBBI MEGÁLLÓ</div>'+(ranked.length?ranked.map((x,i)=>rowHTML(p,x.s,x.d,i+1)).join(''):'<div class="small">NINCS ADAT – nincs koordinátás megálló.</div>')+'</section>');}el.innerHTML=out.join("");}
+  function runSearch(){const input=String(document.getElementById("commonStopSearch")?.value||"").trim().toUpperCase(),q=norm(input),el=document.getElementById("commonStopResults");if(!el)return;if(!q){el.innerHTML='<div class="small">Írj be megállónevet, GTFS stop_id-t vagy stop_code-ot.</div>';return;}const prefixMatch=input.replace(/\s+/g,"").match(/^(?:FCS|CSF|F|CS)(\d+)$/),aliasDigits=prefixMatch?prefixMatch[1]:"",terms=q.split(" ").filter(Boolean),g=gps(),hits=[];for(const key of ["BKV","VOLAN","MAV"]){const p=commonProviders[key];p.key=key;if(!p.loaded)continue;for(const s of p.stops){const base=String(s.name||"")+" "+String(s.id||"")+" "+String(s.code||""),hay=norm(base);let aliasHay="";if(aliasDigits){const idCode=String(s.id||"")+" "+String(s.code||""),digits=idCode.replace(/\D/g,"");if(digits.endsWith(aliasDigits))aliasHay=" f"+aliasDigits+" fcs"+aliasDigits+" cs"+aliasDigits+" csf"+aliasDigits+" "+aliasDigits;}if(terms.every(t=>(hay+aliasHay).includes(t))){const d=g?haversineM(g.lat,g.lon,s.lat,s.lon):NaN;hits.push({p,s,d});}}}hits.sort((a,b)=>(Number.isFinite(a.d)?a.d:Infinity)-(Number.isFinite(b.d)?b.d:Infinity));const shown=hits.slice(0,50);if(!shown.length){el.innerHTML='<div class="small">NINCS ADAT – nincs ilyen találat a jelenleg betöltött GTFS-adatokban. Ellenőrizd, hogy mindhárom GTFS be van-e töltve.</div>';return;}el.innerHTML='<div class="small" style="margin-bottom:5px">Találatok: '+hits.length.toLocaleString("hu-HU")+' (első 50) · prefixek: F / FCS / CS / CSF; azonos számsor több szolgáltatónál is megjelenhet</div>'+shown.map(x=>rowHTML(x.p,x.s,x.d)).join("");}
   function timeSeconds(t){const m=String(t||"").match(/^(\d+):(\d{2}):(\d{2})$/);return m?Number(m[1])*3600+Number(m[2])*60+Number(m[3]):NaN;}
   function timeLabel(t){const n=timeSeconds(t);if(!Number.isFinite(n))return escapeHtml(t||"NINCS ADAT");return String(Math.floor(n/3600)%24).padStart(2,"0")+":"+String(Math.floor(n%3600/60)).padStart(2,"0");}
   async function zipText(providerOrZip,name){
@@ -8387,11 +8221,11 @@ window.extractFutarVehicles = function(json){
   function csvLine(line){const out=[];let v="",q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){v+='"';i++;}else q=!q;}else if(c===","&&!q){out.push(v);v="";}else v+=c;}out.push(v);return out;}
   function csvHeaders(line){return csvLine(String(line||"").replace(/^\uFEFF/,"")).map(x=>x.trim());}
   async function loadTripAndRouteMaps(p,wantedTrips){const [tr,rr]=await Promise.all([zipText(p,"trips.txt"),p.routeMap?Promise.resolve(null):zipText(p,"routes.txt")]);if(!tr)throw new Error("A GTFS ZIP-ből hiányzik a trips.txt; menetrendi járatazonosító nem oldható fel.");if(!p.tripMap)p.tripMap=new Map();const thEnd=tr.indexOf("\n"),th=csvHeaders(thEnd>=0?tr.slice(0,thEnd):tr),ti={trip:th.indexOf("trip_id"),route:th.indexOf("route_id"),head:th.indexOf("trip_headsign"),service:th.indexOf("service_id")};if(ti.trip<0||ti.route<0)throw new Error("A trips.txt szükséges oszlopai hiányoznak.");const wanted=new Set(wantedTrips);let pos=thEnd+1,scanned=0;while(pos>0&&pos<tr.length){const e=tr.indexOf("\n",pos),line=tr.slice(pos,e<0?tr.length:e).replace(/\r$/,"");if(line){const c=csvLine(line),id=c[ti.trip];if(wanted.has(id))p.tripMap.set(id,{routeId:c[ti.route]||"",headsign:ti.head>=0?(c[ti.head]||""):"",serviceId:ti.service>=0?(c[ti.service]||""):""});}scanned++;if(scanned%12000===0)await new Promise(resolve=>setTimeout(resolve,0));if(e<0)break;pos=e+1;}if(rr){const re=rr.indexOf("\n"),rh=csvHeaders(re>=0?rr.slice(0,re):rr),ri={id:rh.indexOf("route_id"),short:rh.indexOf("route_short_name"),long:rh.indexOf("route_long_name"),type:rh.indexOf("route_type")};const routes=new Map();let rp=re+1;while(rp>0&&rp<rr.length){const e=rr.indexOf("\n",rp),line=rr.slice(rp,e<0?rr.length:e).replace(/\r$/,"");if(line){const c=csvLine(line),id=c[ri.id];if(id)routes.set(id,{short:ri.short>=0?(c[ri.short]||""):"",long:ri.long>=0?(c[ri.long]||""):"",type:ri.type>=0?(c[ri.type]||""):""});}if(e<0)break;rp=e+1;}p.routeMap=routes;}return p.tripMap;}
-  async function activeServiceIds(p,selectedDate){const [calText,excText]=await Promise.all([zipText(p,"calendar.txt"),zipText(p,"calendar_dates.txt")]);if(!calText&&!excText)throw new Error("A GTFS-ből hiányzik a calendar.txt és a calendar_dates.txt is; a kiválasztott napra nem ellenőrizhető a közlekedés.");const d=selectedDate instanceof Date?selectedDate:new Date(),date=String(d.getFullYear())+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"),weekday=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"][d.getDay()],active=new Set();if(calText){for(const r of parseCsv(calText)){const start=String(r.start_date||""),end=String(r.end_date||"");if(start<=date&&date<=end&&String(r[weekday]||"")==="1"&&r.service_id)active.add(String(r.service_id));}}if(excText){for(const r of parseCsv(excText)){if(String(r.date||"")!==date||!r.service_id)continue;if(String(r.exception_type)==="1")active.add(String(r.service_id));else if(String(r.exception_type)==="2")active.delete(String(r.service_id));}}return active;}
-  async function getDepartures(p,s,selectedDate){
-    const nowMs=Date.now(),now=new Date(),chosen=selectedDate instanceof Date?selectedDate:new Date(),chosenKey=String(chosen.getFullYear())+'-'+String(chosen.getMonth()+1).padStart(2,'0')+'-'+String(chosen.getDate()).padStart(2,'0'),todayKey=String(now.getFullYear())+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),isToday=chosenKey===todayKey,nowSec=now.getHours()*3600+now.getMinutes()*60,cacheKey=String(s.id)+'|'+chosenKey;
-    const cached=p.scheduleCache.get(cacheKey);
-    if(cached&&nowMs-cached.at<60000)return cached.rows.filter(d=>!isToday||timeSeconds(d.departure)>=nowSec-60).slice(0,30);
+  async function activeServiceIds(p){const [calText,excText]=await Promise.all([zipText(p,"calendar.txt"),zipText(p,"calendar_dates.txt")]);if(!calText&&!excText)throw new Error("A GTFS-ből hiányzik a calendar.txt és a calendar_dates.txt is; nem ellenőrizhető, hogy a járat ma közlekedik-e.");const d=new Date(),date=String(d.getFullYear())+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"),weekday=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"][d.getDay()],active=new Set();if(calText){for(const r of parseCsv(calText)){const start=String(r.start_date||""),end=String(r.end_date||"");if(start<=date&&date<=end&&String(r[weekday]||"")==="1"&&r.service_id)active.add(String(r.service_id));}}if(excText){for(const r of parseCsv(excText)){if(String(r.date||"")!==date||!r.service_id)continue;if(String(r.exception_type)==="1")active.add(String(r.service_id));else if(String(r.exception_type)==="2")active.delete(String(r.service_id));}}return active;}
+  async function getDepartures(p,s){
+    const nowMs=Date.now(),now=new Date(),nowSec=now.getHours()*3600+now.getMinutes()*60;
+    const cached=p.scheduleCache.get(String(s.id));
+    if(cached&&nowMs-cached.at<60000)return cached.rows.filter(d=>timeSeconds(d.departure)>=nowSec-60).slice(0,30);
     const targetIds=new Set([String(s.id)]);
     if(s.parentId)for(const x of p.stops)if(String(x.parentId||"")===String(s.parentId))targetIds.add(String(x.id));
     for(const x of p.stops)if(String(x.parentId||"")===String(s.id))targetIds.add(String(x.id));
@@ -8408,14 +8242,14 @@ window.extractFutarVehicles = function(json){
       let pos=firstEnd+1,scanned=0;while(pos>0&&pos<stopTimes.length){const e=stopTimes.indexOf("\n",pos),line=stopTimes.slice(pos,e<0?stopTimes.length:e).replace(/\r$/,"" );if(line){const c=csvLine(line),sid=String(c[idx.stop]||"");if(targetIds.has(sid)){const dep=String(c[idx.dep]||((idx.arr>=0)?c[idx.arr]:"")||"");if(Number.isFinite(timeSeconds(dep)))matched.push({tripId:String(c[idx.trip]||""),seq:idx.seq>=0?String(c[idx.seq]||""):"",departure:dep,arrival:idx.arr>=0?String(c[idx.arr]||""):"",boardingStopId:sid,boardingStopName:stopNames.get(sid)||s.name||""});}}scanned++;if(scanned%8000===0)await new Promise(resolve=>setTimeout(resolve,0));if(e<0)break;pos=e+1;}
     }
     const wanted=new Set(matched.map(x=>x.tripId).filter(Boolean));
-    if(!matched.length){p.scheduleCache.set(cacheKey,{at:nowMs,rows:[]});return[];}
-    await loadTripAndRouteMaps(p,wanted);
+    if(!matched.length){p.scheduleCache.set(String(s.id),{at:nowMs,rows:[]});return[];}
+    await loadTripAndRouteMaps(p,wanted);const active=await activeServiceIds(p);
     const expanded=matched.map(x=>{const trip=p.tripMap.get(x.tripId)||{},route=(p.routeMap||new Map()).get(String(trip.routeId||""))||{};return{...x,routeId:String(trip.routeId||""),serviceId:String(trip.serviceId||""),headsign:trip.headsign||"",routeShort:route.short||"",routeLong:route.long||""};});
-    const selected=await activeServiceIds(p,chosen);
-    const dateRows=expanded.filter(x=>selected.has(x.serviceId));
-    const result=dateRows.filter(x=>!isToday||timeSeconds(x.departure)>=nowSec-60).sort((a,b)=>timeSeconds(a.departure)-timeSeconds(b.departure));
-    if(expanded.length&&!dateRows.length){throw new Error("A stop_times.txt tartalmaz ehhez a megállóhoz indulási időket, de a GTFS calendar.txt / calendar_dates.txt alapján a kiválasztott napon ("+chosen.toLocaleDateString("hu-HU")+") nincs aktív járat. Nem jelenítek meg kitalált indulást.");}
-    p.scheduleCache.set(cacheKey,{at:nowMs,rows:result});return result.slice(0,30);
+    const nowAndLater=expanded.filter(x=>timeSeconds(x.departure)>=nowSec-60);
+    const activeToday=nowAndLater.filter(x=>active.has(x.serviceId));
+    if(nowAndLater.length&&!activeToday.length){const today=new Date().toLocaleDateString("hu-HU");throw new Error("A stop_times.txt tartalmaz ehhez a megállóhoz indulási időket, de a GTFS naptára szerint ezekhez ma ("+today+") nincs aktív járat. Ez lehet lejárt/eltérő dátumú GTFS vagy eltérő service_id; nem jelölöm ezeket mai indulásként.");}
+    const result=activeToday.sort((a,b)=>timeSeconds(a.departure)-timeSeconds(b.departure));
+    p.scheduleCache.set(String(s.id),{at:nowMs,rows:result});return result.slice(0,30);
   }
   function canonicalTripId(value){
     const raw=String(value??"").trim();
@@ -8463,8 +8297,6 @@ window.extractFutarVehicles = function(json){
   }
   function matchingVehicles(p,s,dep){
     if(!dep?.tripId)return[];
-    // Gyermekvasútnál nincs igazolt, szolgáltatói realtime trip-összerendelés; más szolgáltató járművét tilos ráilleszteni.
-    if(p===commonProviders.GYERMEKVASUT)return[];
     if(p===commonProviders.BKV){
       const vs=Array.isArray(vehicleData)?vehicleData:[];
       return vs.filter(v=>{
@@ -8492,10 +8324,10 @@ window.extractFutarVehicles = function(json){
     return winMatches.slice(0,8);
   }
   function vehicleHtml(v){const vals=[['JÁRAT',v.routeShortName||v.routeId],['JÁRMŰ',v.licensePlate||v.label||v.vehicleId],['MEGÁLLÓ',v.nearestStop?.name||v.stopName],['ELTÉRÉS',v.delayText||v.delaySeconds],['JÁRMŰTÍPUS',v.vehicleType],['ALACSONYPADLÓS',v.lowFloor===true?'IGEN':v.lowFloor===false?'NEM':v.lowFloor],['FORGALMI',v.forgalmi],['TRIP',v.tripId],['GPS',Number.isFinite(v.lat)&&Number.isFinite(v.lon)?v.lat.toFixed(6)+', '+v.lon.toFixed(6):null],['ÉLŐ FORRÁS',v.realtimeSource]];return '<div style="margin:6px 0;padding:8px;border-left:3px solid #2787b9;background:rgba(90,140,170,.10)">'+vals.map(([k,val])=>'<div><b>'+escapeHtml(k)+':</b> '+escapeHtml(val===undefined||val===null||val===""?"NINCS ADAT":String(val))+'</div>').join('')+'</div>';}
-  async function showDepartures(key,stopId){const p=commonProviders[key],box=document.getElementById("commonStopDepartures");if(!p||!box)return;const s=p.stops.find(x=>String(x.id)===String(stopId));if(!s)return;p.key=key;box.innerHTML='<section style="border:1px solid #426070;border-radius:10px;padding:12px"><b>'+p.icon+' '+escapeHtml(p.name)+' — '+escapeHtml(s.name)+'</b><div class="small" style="margin-top:6px">GTFS: '+escapeHtml(s.id)+' • Menetrendi indulások betöltése…</div></section>';try{if(!p.zip&&key==="BKV")p.zip=window.__ATTILA_BKK_GTFS_ZIP__||null;if(!p.zip&&!p.blob)throw new Error("Ehhez a szolgáltatóhoz nincs betöltött GTFS ZIP.");const dateInput=document.getElementById("commonStopServiceDate"),dateValue=dateInput?.value?new Date(dateInput.value+"T12:00:00"):new Date(),deps=await getDepartures(p,s,dateValue);if(key==="MAV"&&typeof window.loadMavRealtime==="function"){try{await window.loadMavRealtime();}catch(e){if(typeof logLine==="function")logLine("MÁV élő adat frissítése nem sikerült: "+(e?.message||e));}}if(!deps.length){box.innerHTML='<section style="border:1px solid #426070;border-radius:10px;padding:12px"><b>'+p.icon+' '+escapeHtml(p.name)+' — '+escapeHtml(s.name)+'</b><p class="small">NINCS MEGJELENÍTHETŐ INDULÁS. Ellenőrizendő: stop_times.txt, trips.txt, routes.txt, calendar.txt / calendar_dates.txt, stop_id egyezés és a kiválasztott nap service_id értéke.</p><p class="small">GTFS stop_id: '+escapeHtml(s.id)+' · szolgáltató: '+escapeHtml(p.name)+' · kiválasztott dátum: '+dateValue.toLocaleDateString('hu-HU')+'. A program nem helyettesíti ezt kitalált indulással.</p><button type="button" id="closeCommonDepartures">BEZÁRÁS</button></section>';return;}const date=dateValue.toLocaleDateString("hu-HU");let html='<section style="border:1px solid #426070;border-radius:10px;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>'+p.icon+' '+escapeHtml(p.name)+' — '+escapeHtml(s.name)+'</b><button type="button" id="closeCommonDepartures">BEZÁRÁS</button></div><div class="small" style="margin:5px 0 8px">GTFS stop_id: '+escapeHtml(s.id)+' • '+date+' • MENETRENDI időpontok (nem automatikusan élő adatok)</div>';for(const d of deps){const route=d.routeShort||d.routeLong||d.routeId||"JÁRATAZONOSÍTÓ NINCS ADAT";const live=matchingVehicles(p,s,d);html+='<div style="border-top:1px solid rgba(128,128,128,.25);padding:8px 0"><div style="font-size:1.05em;font-weight:900">'+timeLabel(d.departure)+' — '+escapeHtml(route)+'</div><div class="small">Célállomás: '+escapeHtml(d.headsign||"NINCS ADAT")+' • trip_id: '+escapeHtml(d.tripId||"NINCS ADAT")+'</div>';if(live.length){html+='<div style="margin-top:5px;font-weight:800;color:#39b7ff">EGYEZŐ ÉLŐ JÁRMŰADAT – szolgáltató szerint ellenőrizve</div>'+live.map(vehicleHtml).join("");}else if(p===commonProviders.BKV){html+='<div class="small" style="margin-top:4px">Ehhez az induláshoz nem találtam biztosan illeszthető élő járműadatot; a megjelenített időpont menetrendi adat.</div>';}else if(p===commonProviders.MAV){const st=document.getElementById("attiMavRealtimeStatus")?.textContent||"MÁVPlusz állapot: NINCS ADAT";html+='<div class="small" style="margin-top:4px">MÁV élő forrás ellenőrzése: '+escapeHtml(st)+'. Ehhez a GTFS trip_id-hoz nem találtam teljes azonosítóval igazolható élő egyezést; az időpont továbbra is menetrendi adat.</div>';}else if(p===commonProviders.VOLAN){const liveCount=(Array.isArray(winRealtimeRows)?winRealtimeRows:[]).filter(r=>r.provider==="VOLÁN").length;html+='<div class="small" style="margin-top:4px">VOLÁN valós idejű rekordok a WinMenetrendből: '+liveCount+'. Ehhez a teljes GTFS trip_id-hoz nincs megbízható élő egyezés; a fenti időpont menetrendi adat.</div>';}else{html+='<div class="small" style="margin-top:4px">Gyermekvasút: a kiválasztott napra a GTFS-naptár alapján megjelenített menetrendi időpont. Igazolt élő járműadat nélkül nincs valós idejű státusz.</div>';}html+='</div>';}html+='<div class="small" style="margin-top:8px">Legfeljebb 30 következő menetrendi indulás. A késés/valós indulás csak megbízható realtime egyezés esetén jelezhető.</div></section>';box.innerHTML=html;}catch(e){box.innerHTML='<section style="border:1px solid #9b6438;border-radius:10px;padding:12px"><b>'+p.icon+' '+escapeHtml(p.name)+' — '+escapeHtml(s.name)+'</b><p class="small">MENETREND NEM ELÉRHETŐ: '+escapeHtml(e.message||e)+'</p><p class="small">Ellenőrizd, hogy a feltöltött GTFS ZIP tartalmazza-e a stops.txt, trips.txt, routes.txt és stop_times.txt fájlokat.</p><button type="button" id="closeCommonDepartures">BEZÁRÁS</button></section>';}}
+  async function showDepartures(key,stopId){const p=commonProviders[key],box=document.getElementById("commonStopDepartures");if(!p||!box)return;const s=p.stops.find(x=>String(x.id)===String(stopId));if(!s)return;p.key=key;box.innerHTML='<section style="border:1px solid #426070;border-radius:10px;padding:12px"><b>'+p.icon+' '+escapeHtml(p.name)+' — '+escapeHtml(s.name)+'</b><div class="small" style="margin-top:6px">GTFS: '+escapeHtml(s.id)+' • Menetrendi indulások betöltése…</div></section>';try{if(!p.zip&&key==="BKV")p.zip=window.__ATTILA_BKK_GTFS_ZIP__||null;if(!p.zip&&!p.blob)throw new Error("Ehhez a szolgáltatóhoz nincs betöltött GTFS ZIP.");const deps=await getDepartures(p,s);if(key==="MAV"&&typeof window.loadMavRealtime==="function"){try{await window.loadMavRealtime();}catch(e){if(typeof logLine==="function")logLine("MÁV élő adat frissítése nem sikerült: "+(e?.message||e));}}if(!deps.length){box.innerHTML='<section style="border:1px solid #426070;border-radius:10px;padding:12px"><b>'+p.icon+' '+escapeHtml(p.name)+' — '+escapeHtml(s.name)+'</b><p class="small">NINCS MEGJELENÍTHETŐ INDULÁS. A keresés megállót talált, de ez még nem bizonyítja, hogy az indulási fájl és a mai közlekedési naptár is megfelelő. Ellenőrizendő: stop_times.txt, trips.txt, routes.txt, calendar.txt / calendar_dates.txt, stop_id egyezés és mai service_id.</p><p class="small">GTFS stop_id: '+escapeHtml(s.id)+' · szolgáltató: '+escapeHtml(p.name)+' · dátum: '+new Date().toLocaleDateString('hu-HU')+'. A program nem helyettesíti ezt kitalált indulással.</p><button type="button" id="closeCommonDepartures">BEZÁRÁS</button></section>';return;}const now=new Date(),date=now.toLocaleDateString("hu-HU");let html='<section style="border:1px solid #426070;border-radius:10px;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>'+p.icon+' '+escapeHtml(p.name)+' — '+escapeHtml(s.name)+'</b><button type="button" id="closeCommonDepartures">BEZÁRÁS</button></div><div class="small" style="margin:5px 0 8px">GTFS stop_id: '+escapeHtml(s.id)+' • '+date+' • MENETRENDI időpontok (nem automatikusan élő adatok)</div>';for(const d of deps){const route=d.routeShort||d.routeLong||d.routeId||"JÁRATAZONOSÍTÓ NINCS ADAT";const live=matchingVehicles(p,s,d);html+='<div style="border-top:1px solid rgba(128,128,128,.25);padding:8px 0"><div style="font-size:1.05em;font-weight:900">'+timeLabel(d.departure)+' — '+escapeHtml(route)+'</div><div class="small">Célállomás: '+escapeHtml(d.headsign||"NINCS ADAT")+' • trip_id: '+escapeHtml(d.tripId||"NINCS ADAT")+'</div>';if(live.length){html+='<div style="margin-top:5px;font-weight:800;color:#39b7ff">EGYEZŐ ÉLŐ JÁRMŰADAT – szolgáltató szerint ellenőrizve</div>'+live.map(vehicleHtml).join("");}else if(p===commonProviders.BKV){html+='<div class="small" style="margin-top:4px">Ehhez az induláshoz nem találtam biztosan illeszthető élő járműadatot; a megjelenített időpont menetrendi adat.</div>';}else if(p===commonProviders.MAV){const st=document.getElementById("attiMavRealtimeStatus")?.textContent||"MÁVPlusz állapot: NINCS ADAT";html+='<div class="small" style="margin-top:4px">MÁV élő forrás ellenőrzése: '+escapeHtml(st)+'. Ehhez a GTFS trip_id-hoz nem találtam teljes azonosítóval igazolható élő egyezést; az időpont továbbra is menetrendi adat.</div>';}else{const liveCount=(Array.isArray(winRealtimeRows)?winRealtimeRows:[]).filter(r=>r.provider==="VOLÁN").length;html+='<div class="small" style="margin-top:4px">VOLÁN valós idejű rekordok a WinMenetrendből: '+liveCount+'. Ehhez a teljes GTFS trip_id-hoz nincs megbízható élő egyezés; a fenti időpont menetrendi adat.</div>';}html+='</div>';}html+='<div class="small" style="margin-top:8px">Legfeljebb 30 következő menetrendi indulás. A késés/valós indulás csak megbízható realtime egyezés esetén jelezhető.</div></section>';box.innerHTML=html;}catch(e){box.innerHTML='<section style="border:1px solid #9b6438;border-radius:10px;padding:12px"><b>'+p.icon+' '+escapeHtml(p.name)+' — '+escapeHtml(s.name)+'</b><p class="small">MENETREND NEM ELÉRHETŐ: '+escapeHtml(e.message||e)+'</p><p class="small">Ellenőrizd, hogy a feltöltött GTFS ZIP tartalmazza-e a stops.txt, trips.txt, routes.txt és stop_times.txt fájlokat.</p><button type="button" id="closeCommonDepartures">BEZÁRÁS</button></section>';}}
   window.__ATTILA_COMMON_PROVIDERS=commonProviders;window.__ATTILA_COMMON_API={providers:commonProviders,readText:async function(key,name){const p=commonProviders[key];if(!p)return null;if(key==="BKV"&&window.__ATTILA_BKK_GTFS_BLOB__)p.blob=window.__ATTILA_BKK_GTFS_BLOB__;return await zipText(p,name);},findStop:function(key,q){const p=commonProviders[key],raw=String(q||"").trim();if(!p||!raw)return null;const low=raw.toLowerCase();let found=p.stops.find(x=>String(x.id||"").toLowerCase()===low||String(x.code||"").toLowerCase()===low);if(found)return found;if(key==="VOLAN"){const noPrefix=low.replace(/^volan[_:-]?/,"");const candidates=p.stops.filter(x=>{const id=String(x.id||"").toLowerCase();return id===("volan_"+noPrefix)||id.endsWith("_"+noPrefix)||String(x.code||"").toLowerCase()===noPrefix;});if(candidates.length===1)return candidates[0];}return null;},getDepartures:async function(key,stop){const p=commonProviders[key];if(!p||!p.loaded)throw new Error("A szolgáltató GTFS-e nincs betöltve.");if(key==="BKV"&&window.__ATTILA_BKK_GTFS_BLOB__)p.blob=window.__ATTILA_BKK_GTFS_BLOB__;return await getDepartures(p,stop);}};window.loadCommonTransitProvider=loadProvider;window.commonTransitStopSearch=runSearch;window.commonTransitNearest=renderNearest;
   document.addEventListener("click",e=>{const b=e.target.closest?.(".commonStopDepartBtn");if(b){e.preventDefault();e.stopPropagation();showDepartures(b.dataset.provider,b.dataset.stop);return;}if(e.target.id==="closeCommonDepartures"){const box=document.getElementById("commonStopDepartures");if(box)box.innerHTML="";}});
-  document.addEventListener("DOMContentLoaded",()=>{const vf=document.getElementById("volanGtfsFile"),mf=document.getElementById("mavGtfsFile"),gf=document.getElementById("gyermekvasutGtfsFile");vf?.addEventListener("change",e=>loadProvider(e.target.files?.[0],"VOLAN"));mf?.addEventListener("change",e=>loadProvider(e.target.files?.[0],"MAV"));gf?.addEventListener("change",e=>loadProvider(e.target.files?.[0],"GYERMEKVASUT"));document.getElementById("commonStopSearchBtn")?.addEventListener("click",runSearch);document.getElementById("commonStopSearch")?.addEventListener("input",()=>{clearTimeout(window.__commonStopTimer);window.__commonStopTimer=setTimeout(runSearch,180);});const dateInput=document.getElementById("commonStopServiceDate");if(dateInput){const d=new Date();dateInput.value=String(d.getFullYear())+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");dateInput.addEventListener("change",()=>{for(const p of Object.values(commonProviders))p.scheduleCache.clear();const note=document.getElementById("commonStopDepartures");if(note)note.innerHTML='<div class="small">A menetrend dátuma megváltozott. Nyisd meg újra a megálló indulásait.</div>';});}syncBkk();setInterval(syncBkk,3000);});
+  document.addEventListener("DOMContentLoaded",()=>{const vf=document.getElementById("volanGtfsFile"),mf=document.getElementById("mavGtfsFile");vf?.addEventListener("change",e=>loadProvider(e.target.files?.[0],"VOLAN"));mf?.addEventListener("change",e=>loadProvider(e.target.files?.[0],"MAV"));document.getElementById("commonStopSearchBtn")?.addEventListener("click",runSearch);document.getElementById("commonStopSearch")?.addEventListener("input",()=>{clearTimeout(window.__commonStopTimer);window.__commonStopTimer=setTimeout(runSearch,180);});syncBkk();setInterval(syncBkk,3000);});
 })();
 </script>
 
@@ -8626,26 +8458,31 @@ window.extractFutarVehicles = function(json){
     for(const f of files){if(map.size>=30 && !map.has(fileId(f.name,f.size,f.lastModified)))continue;const id=fileId(f.name,f.size,f.lastModified);map.set(id,{id,name:f.name,size:f.size,lastModified:f.lastModified||0,type:f.type||"application/pdf",blob:f})}
     const items=[...map.values()].slice(0,30);await clearStore("pdfs");for(const x of items)await put("pdfs",x);await renderSavedPdfs();
   }
+  async function getByKey(store,key){return new Promise((res,rej)=>{const r=tx(store,"readonly").get(key);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}
   async function saveGtfs(file,provider){
-    if(!file)return;
-    await put("gtfs",{provider,name:file.name,size:file.size,lastModified:file.lastModified||0,blob:file});
-    status(""+provider+" GTFS tartósan elmentve: "+file.name);
+    if(!file)throw new Error("Nincs kiválasztott GTFS ZIP.");
+    if(!["BKK","VOLAN","MAV"].includes(provider))throw new Error("Ismeretlen szolgáltató.");
+    if(Number(file.size||0)<22)throw new Error("A ZIP túl rövid vagy üres.");
+    await put("gtfs",{provider,name:file.name||provider+".zip",size:file.size,lastModified:file.lastModified||0,savedAt:new Date().toISOString(),blob:file});
+    status(provider+" GTFS tartósan elmentve: "+file.name+" · "+(file.size/1048576).toFixed(1)+" MB");
   }
   async function restoreGtfs(){
-    const all=await getAll("gtfs");
+    const all=await getAll("gtfs"),restored=[];
     for(const x of all){
       try{
-        if(x.provider==="BKK" && typeof window.loadBkkGtfs==="function") await window.loadBkkGtfs(x.blob);
-        else if(typeof window.loadCommonTransitProvider==="function") await window.loadCommonTransitProvider(x.blob,x.provider);
+        let ok=false;
+        if(x.provider==="BKK" && typeof window.loadBkkGtfs==="function") ok=await window.loadBkkGtfs(x.blob)!==false;
+        else if(["VOLAN","MAV"].includes(x.provider)&&typeof window.loadCommonTransitProvider==="function") ok=await window.loadCommonTransitProvider(x.blob,x.provider)!==false;
+        if(ok)restored.push(x.provider);else if(typeof logLine==="function")logLine(x.provider+" mentett GTFS visszatöltése nem igazolt.");
       }catch(e){if(typeof logLine==="function")logLine(x.provider+" mentett GTFS visszatöltési HIBA: "+e.message)}
     }
-    if(all.length)status("Mentett VOLÁN/MÁV GTFS visszatöltve: "+all.map(x=>x.provider).join(" + "));
+    if(all.length)status("Helyi GTFS-tár: "+restored.join(" + ")+" · "+restored.length+"/"+all.length sikeres betöltés");
   }
   async function blobToDataUrl(blob){return await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
   async function exportLibrary(){
     const pdfs=await getAll("pdfs"),gtfs=await getAll("gtfs");
     status("Export készítése...");
-    const out={version:1,createdAt:new Date().toISOString(),pdfs:[],gtfs:[]};
+    const out={version:2,createdAt:new Date().toISOString(),pdfs:[],gtfs:[]};
     for(const x of pdfs)out.pdfs.push({name:x.name,size:x.size,type:x.type,data:await blobToDataUrl(x.blob)});
     for(const x of gtfs)out.gtfs.push({provider:x.provider,name:x.name,size:x.size,data:await blobToDataUrl(x.blob)});
     const blob=new Blob([JSON.stringify(out)],{type:"application/json"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="ATTILA_KOZLEKEDES_KOZOS_TAR.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
@@ -8656,9 +8493,38 @@ window.extractFutarVehicles = function(json){
     try{
       const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const data=await r.json();
       if(Array.isArray(data.pdfs)){for(const x of data.pdfs.slice(0,30)){if(!x?.data)continue;const b64=String(x.data);const blob=await (await fetch(b64)).blob();const f=new File([blob],x.name||"ismeretlen.pdf",{type:x.type||"application/pdf"});await savePdfs([f]);}}
-      if(Array.isArray(data.gtfs)){for(const x of data.gtfs){if(!x?.data||!/^VOLAN$|^MAV$/.test(String(x.provider||"")))continue;const blob=await (await fetch(x.data)).blob();const f=new File([blob],x.name||String(x.provider)+".zip",{type:"application/zip"});await saveGtfs(f,String(x.provider));if(typeof window.loadCommonTransitProvider==="function")await window.loadCommonTransitProvider(f,String(x.provider));}}
+      if(Array.isArray(data.gtfs)){for(const x of data.gtfs){if(!x?.data||!["BKK","VOLAN","MAV"].includes(String(x.provider||"")))continue;const blob=await (await fetch(x.data)).blob();const f=new File([blob],x.name||String(x.provider)+".zip",{type:"application/zip"});let ok=false;if(x.provider==="BKK"&&typeof window.loadBkkGtfs==="function")ok=await window.loadBkkGtfs(f)!==false;else if(typeof window.loadCommonTransitProvider==="function")ok=await window.loadCommonTransitProvider(f,String(x.provider))!==false;if(ok)await saveGtfs(f,String(x.provider));else if(typeof logLine==="function")logLine("Közös tár: "+x.provider+" GTFS betöltése nem sikerült, a helyi példány változatlan.");}}
       await renderSavedPdfs();status("Közös tár betöltve.");if(typeof logLine==="function")logLine("FIX27: közös tár betöltve több készülékhez használható módon.");
     }catch(e){status("Közös tár HIBA: "+e.message);if(typeof logLine==="function")logLine("FIX27 közös tár HIBA: "+e.message)}
+  }
+  async function cloudUpload(){
+    const provider=$id("gtfsCloudProvider")?.value||"BKK",el=$id("gtfsCloudStatus");
+    try{
+      const local=await getByKey("gtfs",provider);if(!local?.blob)throw new Error("Ehhez a szolgáltatóhoz nincs sikeresen elmentett helyi GTFS. Előbb töltsd be és ellenőrizd a ZIP-et.");
+      const key=$id("gtfsCloudKey")?.value||"";if(!key.trim())throw new Error("Írd be a felhő-hozzáférési kulcsot.");
+      if(el)el.textContent=provider+" GTFS: biztonságos feltöltési engedély kérése…";
+      const {upload}=await import("https://esm.sh/@vercel/blob/client@2.9.0");
+      await upload("attila-gtfs/"+provider+".zip",local.blob,{access:"private",handleUploadUrl:"/api/gtfs-store",clientPayload:JSON.stringify({provider,adminKey:key}),multipart:true,allowOverwrite:true,addRandomSuffix:false});
+      if(el)el.textContent=provider+" GTFS SIKERESEN FELTÖLTVE a közös, privát tárba. Másik készülékről a LETÖLTÉS gombbal kérhető.";
+      if(typeof logLine==="function")logLine("Közös GTFS felhőtár: "+provider+" ZIP feltöltés OK ("+(local.size/1048576).toFixed(1)+" MB).");
+    }catch(e){if(el)el.textContent="Felhőfeltöltési HIBA: "+(e?.message||e);if(typeof logLine==="function")logLine("GTFS felhőfeltöltési HIBA: "+(e?.message||e));}
+  }
+  async function cloudDownload(){
+    const provider=$id("gtfsCloudProvider")?.value||"BKK",el=$id("gtfsCloudStatus");
+    try{
+      const key=$id("gtfsCloudKey")?.value||"";if(!key.trim())throw new Error("Írd be a felhő-hozzáférési kulcsot.");
+      if(el)el.textContent=provider+" GTFS: privát felhőtárból letöltés…";
+      const r=await fetch("/api/gtfs-download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider,adminKey:key})});
+      if(!r.ok){const data=await r.json().catch(()=>({}));throw new Error(data.error||("HTTP "+r.status));}
+      const blob=await r.blob(),file=new File([blob],provider+".zip",{type:"application/zip"});
+      if(el)el.textContent=provider+" GTFS letöltve ("+(blob.size/1048576).toFixed(1)+" MB), ellenőrzés és helyi mentés…";
+      let ok=false;
+      if(provider==="BKK"&&typeof window.loadBkkGtfs==="function")ok=await window.loadBkkGtfs(file)!==false;
+      else if(typeof window.loadCommonTransitProvider==="function")ok=await window.loadCommonTransitProvider(file,provider)!==false;
+      if(!ok)throw new Error("A ZIP megérkezett, de a GTFS betöltése nem sikerült; a korábbi helyi mentés nem lett felülírva.");
+      await saveGtfs(file,provider);
+      if(el)el.textContent=provider+" GTFS: sikeresen letöltve, ellenőrizve és ezen a készüléken is elmentve.";
+    }catch(e){if(el)el.textContent="Felhőletöltési HIBA: "+(e?.message||e);if(typeof logLine==="function")logLine("GTFS felhőletöltési HIBA: "+(e?.message||e));}
   }
   async function clearLibrary(){if(!confirm("A helyi PDF- és VOLÁN/MÁV GTFS-tár törlődjön erről a készülékről?"))return;await clearStore("pdfs");await clearStore("gtfs");await renderSavedPdfs();status("Helyi tár törölve.")}
   document.addEventListener("DOMContentLoaded",async()=>{
@@ -8669,10 +8535,11 @@ window.extractFutarVehicles = function(json){
       $id("loadSharedLibraryBtn")?.addEventListener("click",loadShared);
       $id("exportLibraryBtn")?.addEventListener("click",exportLibrary);
       $id("clearLibraryBtn")?.addEventListener("click",clearLibrary);
-      const bf=$id("bkkGtfsLocalFile"),vf=$id("volanGtfsFile"),mf=$id("mavGtfsFile");
-      bf?.addEventListener("change",async e=>{const f=e.target.files?.[0];if(f){try{await window.loadBkkGtfs(f);await saveGtfs(f,"BKK");}catch(err){status("BKK GTFS helyi betöltési hiba: "+(err?.message||err));}}});
-      vf?.addEventListener("change",e=>{const f=e.target.files?.[0];if(f)saveGtfs(f,"VOLAN")});
-      mf?.addEventListener("change",e=>{const f=e.target.files?.[0];if(f)saveGtfs(f,"MAV")});
+      const bf=$id("bkkGtfsLocalFile");
+      bf?.addEventListener("change",async e=>{const f=e.target.files?.[0];if(f){try{const ok=await window.loadBkkGtfs(f);if(ok===false)throw new Error("A BKK GTFS feldolgozása sikertelen.");if(typeof gtfsLoaded!=="undefined"&&!gtfsLoaded)throw new Error("A BKK GTFS betöltése nem igazolt.");await saveGtfs(f,"BKK");}catch(err){status("BKK GTFS helyi betöltési hiba: "+(err?.message||err));}finally{e.target.value="";}}});
+      window.addEventListener("attila:gtfs-updated",async e=>{const provider=e.detail?.provider,p=window.__ATTILA_COMMON_PROVIDERS?.[provider];if(p?.blob&&["VOLAN","MAV"].includes(provider)){try{await saveGtfs(p.blob,provider);}catch(err){status(provider+" GTFS mentési hiba: "+(err?.message||err));}}});
+      $id("gtfsCloudUploadBtn")?.addEventListener("click",cloudUpload);
+      $id("gtfsCloudDownloadBtn")?.addEventListener("click",cloudDownload);
       await renderSavedPdfs();await restoreGtfs();
       logLine("FIX27: PDF + VOLÁN/MÁV tartós tár inicializálva.");
     }catch(e){status("Tartós tár HIBA: "+e.message);if(typeof logLine==="function")logLine("FIX27 tár HIBA: "+e.message)}
@@ -9098,7 +8965,7 @@ window.extractFutarVehicles = function(json){
           const raw=v?.nextStop?.arrivalDelay;const delay=raw===null||raw===undefined||raw===''?null:Number(raw);
           const d=Number.isFinite(delay)?(delay<0?'SIETÉS '+Math.abs(delay)+' mp':delay>0?'KÉSÉS +'+delay+' mp':'PONTOS 0 mp'):'NINCS ADAT';
           const tr=v?.trip?.domesticResTrainNumber||v?.trip?.gtfsId||'NINCS ADAT';
-          const speed=Number.isFinite(Number(v?.speed))?Number(v.speed).toFixed(1)+' km/h':'NINCS ADAT';
+          const rawSpeed=v?.speed;const speed=rawSpeed!==null&&rawSpeed!==undefined&&rawSpeed!==''&&Number.isFinite(Number(rawSpeed))?Number(rawSpeed).toFixed(1)+' km/h':'NINCS ADAT';
           const stamp=v?.lastUpdated===null||v?.lastUpdated===undefined||v?.lastUpdated===''?null:Number(v.lastUpdated);
           const updated=Number.isFinite(stamp)?new Date(stamp>1e12?stamp:stamp*1000).toLocaleTimeString('hu-HU'):'NINCS ADAT';
           return '<div class="atti-mav-row"><b>'+esc(v?.label||v?.vehicleId||'NINCS ADAT')+'</b> · járat: '+esc(tr)+' · sebesség: '+esc(speed)+' · késés: '+esc(d)+' · frissítve: '+esc(updated)+' · GPS: '+esc(v?.lat)+' , '+esc(v?.lon)+'</div>';
@@ -9128,7 +8995,7 @@ window.extractFutarVehicles = function(json){
       const raw=v?.nextStop?.arrivalDelay;
       const delay=raw===null||raw===undefined||raw===""?null:Number(raw);
       const delayText=Number.isFinite(delay)?(delay<0?"SIETÉS "+Math.abs(delay)+" mp":delay>0?"KÉSÉS +"+delay+" mp":"PONTOS 0 mp"):"NINCS ADAT";
-      const speed=Number.isFinite(Number(v?.speed))?Number(v.speed):null;
+      const rawSpeed=v?.speed;const speed=rawSpeed!==null&&rawSpeed!==undefined&&rawSpeed!==''&&Number.isFinite(Number(rawSpeed))?Number(rawSpeed):null;
       const updated=v?.lastUpdated===null||v?.lastUpdated===undefined||v?.lastUpdated===""?null:Number(v.lastUpdated);
       const updatedText=Number.isFinite(updated)?new Date(updated>1e12?updated:updated*1000).toLocaleString("hu-HU"):"NINCS ADAT";
       const popup='<div style="min-width:245px;color:#101820"><b>MÁV / VALÓS JÁRMŰ</b>'+ 
@@ -10288,9 +10155,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function nameSearch(){const q=norm($('fix32StopNameQuery')?.value);if(!q){showResult('fix32StopNameResult','Írj be megálló- vagy állomásnevet.');return;}const hits=[];for(const [key,label,p] of providerEntries())for(const st of p.stops||[])if(norm(st.name).includes(q))hits.push({key,label,st});showResult('fix32StopNameResult',hits.length?hits.slice(0,40).map(h=>hitButton(h.label,h.st)).join(''):'NINCS TALÁLAT a betöltött GTFS-megállók között.');}
   function plateSearch(){const q=norm($('fix32PlateQuery')?.value);if(!q){showResult('fix32PlateResult','Írj be rendszámot vagy járműazonosítót.');return;}const hits=liveRows().filter(v=>[v.plate,v.id,v.raw?.licensePlate,v.raw?.label].some(x=>norm(x).includes(q)));showResult('fix32PlateResult',hits.length?hits.slice(0,40).map(v=>`<div class="fix32ProviderLine"><b>${escape(v.provider)}</b> · ${escape(v.route||'NINCS ADAT')} · ${escape(v.plate||v.id)} · típus: ${escape(v.type||'NINCS ADAT')}</div>`).join(''):'NINCS ADAT – nincs ilyen azonosító a jelenleg betöltött élő járműrekordokban.');}
   function renderFix32Vehicle(item,provider='BKK / BKV'){
-    const v=item||{};const delay=Number(v.delaySeconds);const delayText=Number.isFinite(delay)?(delay<0?'SIETÉS '+Math.abs(delay)+' mp':delay>0?'KÉSÉS +'+delay+' mp':'PONTOS 0 mp'):'NINCS ADAT';
+    const v=item||{};const rawDelay=v.delaySeconds;const delay=rawDelay===null||rawDelay===undefined||rawDelay===""?NaN:Number(rawDelay);const delayText=Number.isFinite(delay)?(delay<0?'SIETÉS '+Math.abs(delay)+' mp':delay>0?'KÉSÉS +'+delay+' mp':'PONTOS 0 mp'):'NINCS ADAT';
     const low=v.lowFloor===true||String(v.lowFloor).toLowerCase()==='true'||String(v.lowFloor)==='1'?'IGEN':v.lowFloor===false||String(v.lowFloor).toLowerCase()==='false'||String(v.lowFloor)==='0'?'NEM':'NINCS ADAT';
-    const vals=[['JÁRAT',v.routeShortName||v.routeId||v.route],['LABEL',v.label],['MEGÁLLÓ',v.nearestStop?.name||v.stopName],['STOP ID',v.stopId||v.stop_id],['STOP SORREND',v.stopSequence||v.stop_sequence],['ELTÉRÉS',delayText],['JÁRMŰTÍPUS',v.vehicleType||v.type],['ALACSONYPADLÓS',low],['RENDSZÁM',v.licensePlate||v.plate],['FORGALMI',v.forgalmi],['SEBESSÉG',Number.isFinite(Number(v.speedKmh))?Number(v.speedKmh).toFixed(1)+' km/h':Number.isFinite(Number(v.speed))?Number(v.speed).toFixed(1)+' km/h':null],['SAJÁT GPS',Number.isFinite(Number(v.gpsDistanceKm))?Number(v.gpsDistanceKm).toFixed(2)+' km':null],['TRIP',v.tripId||v.trip?.gtfsId],['BLOKK AZONOSÍTÓ',v.blockId],['FORDA',v.forda],['JÁRMŰ#',v.blockVehicleNumber],['JÁRMŰ ID',v.vehicleId||v.id],['ADATFORRÁS',v.source||v.realtimeSource||provider],['ADATFRISSÍTÉS',v.lastUpdated?new Date(Number(v.lastUpdated)>1e12?Number(v.lastUpdated):Number(v.lastUpdated)*1000).toLocaleTimeString('hu-HU'):'NINCS ADAT'],['ADATÁLLAPOT','VALÓS JÁRMŰREKORD – megjelenített mezők a forrásból']];
+    const vals=[['JÁRAT',v.routeShortName||v.routeId||v.route],['LABEL',v.label],['MEGÁLLÓ',v.nearestStop?.name||v.stopName],['STOP ID',v.stopId||v.stop_id],['STOP SORREND',v.stopSequence||v.stop_sequence],['FORGALMI',v.forgalmi],['ALACSONYPADLÓS',low],['JÁRMŰTÍPUS',v.vehicleType||v.type],['ELTÉRÉS',delayText],['RENDSZÁM',v.licensePlate||v.plate],['SEBESSÉG',Number.isFinite(Number(v.speedKmh))?Number(v.speedKmh).toFixed(1)+' km/h':Number.isFinite(Number(v.speed))?Number(v.speed).toFixed(1)+' km/h':null],['SAJÁT GPS',Number.isFinite(Number(v.gpsDistanceKm))?Number(v.gpsDistanceKm).toFixed(2)+' km':null],['TRIP',v.tripId||v.trip?.gtfsId],['BLOKK AZONOSÍTÓ',v.blockId],['JÁRMŰ ID',v.vehicleId||v.id],['ADATFORRÁS',v.source||v.realtimeSource||provider],['ADATFRISSÍTÉS',v.lastUpdated?new Date(Number(v.lastUpdated)>1e12?Number(v.lastUpdated):Number(v.lastUpdated)*1000).toLocaleTimeString('hu-HU'):'NINCS ADAT'],['ADATÁLLAPOT','VALÓS JÁRMŰREKORD – megjelenített mezők a forrásból']];
     const box=$('fix32SelectedVehicle');if(box)box.innerHTML=vals.map(([k,val])=>`<div class="fix32VehicleField"><b>${escape(k)}</b><span>${escape(val===null||val===undefined||val===''?'NINCS ADAT':String(val))}</span></div>`).join('');
   }
   window.fix32ShowVehicle=renderFix32Vehicle;
@@ -10635,53 +10502,81 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
 </script>
 
-
-<style id="fix42-windows-desktop-panels">
-@media (min-width:761px){
-  #map{z-index:1!important}
-  #side{z-index:26000!important;display:block!important;visibility:visible!important;opacity:1!important;overflow-y:auto!important;overflow-x:hidden!important}
-  #side>*{visibility:visible!important}
-  #fix35QuickNav{position:sticky!important;top:0!important;z-index:26010!important;display:flex!important;visibility:visible!important;opacity:1!important}
-  #fix35QuickNav a{display:inline-flex!important;visibility:visible!important;opacity:1!important}
-  #balheDashboard,#fix32SixSearchPanel,#fix32VehicleFocusPanel,#fix33VolanMatrixPanel,#fix34MavMatrixPanel{visibility:visible}
-}
+<!-- ATTILA KÖZPONT · KÖZÖS IDŐJÁRÁS + 24 MEGÁLLÓ MÁTRIX KIEGÉSZÍTÉS -->
+<style id="attila-center-addon-css">
+#attilaCenterLauncher{position:fixed;right:12px;bottom:12px;z-index:2147483000;background:#090909;color:#ffe600;border:2px solid #ffe600;border-radius:12px;padding:12px 15px;font:900 14px/1.2 Consolas,monospace;box-shadow:0 0 18px #ffe60055;cursor:pointer}
+#attilaCenterOverlay[hidden]{display:none!important}#attilaCenterOverlay{position:fixed;inset:0;z-index:2147483001;background:#050505f5;color:#ffe600;overflow:auto;padding:clamp(8px,2vw,22px);font-family:Consolas,"Courier New",monospace}
+#acShell{max-width:1450px;margin:auto}#acHead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #ffe600;padding:12px;background:#0b0b00}#acHead h2{margin:0;color:#ffe600;font-size:clamp(19px,3vw,30px)}.acPanel{border:1px solid #8b7e00;background:#080800;padding:12px;margin-top:10px}.acPanel h3{margin:0 0 10px;color:#ffe600;font-size:17px}.acButton,.acSelect{font:700 14px Consolas,monospace;color:#ffe600;background:#111100;border:1px solid #ffe600;border-radius:5px;padding:10px;max-width:100%}.acButton{cursor:pointer}.acGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.acMetric{border:1px solid #555000;background:#111100;padding:10px;min-width:0}.acMetric small{display:block;color:#c6b800;font-size:12px}.acMetric strong{display:block;color:#ffe600;font-size:clamp(20px,4vw,34px);margin-top:5px;overflow-wrap:anywhere}.acStatus{color:#d8cf6a;font-size:12px;line-height:1.45;margin-top:8px}.acMatrixWrap{overflow:auto;border:1px solid #ffe600}.acMatrix{width:100%;min-width:520px;border-collapse:collapse;color:#ffe600;font-size:13px}.acMatrix th,.acMatrix td{padding:8px;border-bottom:1px solid #554d00;text-align:left;white-space:nowrap}.acMatrix th{background:#201f00;color:#fff58a}.acMatrix td{color:#ffe600;font-weight:800}.acMatrix td.acNA{color:#b4aa55;font-weight:500}.acStationFrame{width:100%;height:min(56vh,560px);border:1px solid #ffe600;background:#111;margin-top:10px}.acClose{background:#260000;color:#fff;border-color:#ff4b4b}.acRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:700px){#attilaCenterLauncher{right:8px;bottom:8px;padding:10px;font-size:12px}.acGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.acPanel{padding:9px}#attilaCenterOverlay{padding:6px}}
 </style>
-<script id="fix42-windows-desktop-layout">
-(function(){
- 'use strict';
- function repairDesktopLayout(){
-  const header=document.getElementById('header'),matrix=document.getElementById('attilaMatrixBar'),
-        links=document.getElementById('attilaExternalQuickLinks'),map=document.getElementById('map'),
-        side=document.getElementById('side');
-  if(!header||!matrix||!links||!map||!side)return;
-  if(document.body.classList.contains('attila-map-fullscreen-on'))return;
-  if(window.innerWidth>760){
-   const h=header.getBoundingClientRect().height||header.offsetHeight||64;
-   matrix.style.position='fixed';matrix.style.left='0';matrix.style.right='0';matrix.style.top=h+'px';matrix.style.zIndex='29000';
-   const m=matrix.getBoundingClientRect().height||matrix.offsetHeight||50;
-   links.style.position='fixed';links.style.left='0';links.style.right='0';links.style.top=(h+m)+'px';links.style.zIndex='28000';
-   const l=links.getBoundingClientRect().height||links.offsetHeight||45;
-   const top=Math.ceil(h+m+l+4);
-   document.documentElement.style.setProperty('--fix32-content-top',top+'px');
-   map.style.position='fixed';map.style.top=top+'px';map.style.left='0';map.style.right='410px';map.style.bottom='0';map.style.width='auto';map.style.maxWidth='none';map.style.zIndex='1';
-   side.style.position='fixed';side.style.top=top+'px';side.style.right='0';side.style.bottom='0';side.style.left='auto';side.style.width='410px';side.style.maxWidth='410px';side.style.zIndex='26000';side.style.display='block';side.style.visibility='visible';side.style.overflowY='auto';side.style.overflowX='hidden';
-   const mapPanel=document.getElementById('attilaMapRestorePanel'),fullBtn=document.getElementById('attilaMapFullscreenBtn');
-   if(mapPanel){mapPanel.style.top=(top+8)+'px';mapPanel.style.zIndex='27000';mapPanel.style.maxHeight='calc(100vh - '+(top+24)+'px)';}
-   if(fullBtn){fullBtn.style.top=(top+8)+'px';fullBtn.style.right='422px';fullBtn.style.zIndex='27001';}
-  }
-  try{if(window.map&&typeof window.map.invalidateSize==='function')window.map.invalidateSize({pan:false});}catch(e){}
+<button id="attilaCenterLauncher" type="button" aria-controls="attilaCenterOverlay">🌦 ATTILA KÖZPONT</button>
+<section id="attilaCenterOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="acTitle">
+ <div id="acShell">
+  <header id="acHead"><h2 id="acTitle">ATTILA KÖZPONT · KÖZÖS HTML</h2><button class="acButton acClose" id="acClose" type="button">✕ BEZÁRÁS</button></header>
+  <section class="acPanel"><h3>🌡 HELYI IDŐJÁRÁS · GPS</h3>
+   <div class="acRow"><button class="acButton" id="acGps" type="button">HELYZET MEGHATÁROZÁSA / FRISSÍTÉS</button><span class="acStatus" id="acWeatherUpdated">Mérés: NINCS ADAT</span></div>
+   <div class="acGrid" style="margin-top:10px"><div class="acMetric"><small>JELENLEGI HŐMÉRSÉKLET</small><strong id="acTemp">NINCS ADAT</strong></div><div class="acMetric"><small>HŐÉRZET</small><strong id="acFeels">NINCS ADAT</strong></div><div class="acMetric"><small>SZÉL</small><strong id="acWind">NINCS ADAT</strong></div><div class="acMetric"><small>GPS HELY</small><strong id="acPlace" style="font-size:15px">NINCS ADAT</strong></div><div class="acMetric"><small>GPS KOORDINÁTA</small><strong id="acCoords" style="font-size:15px">NINCS ADAT</strong></div><div class="acMetric"><small>ADATFORRÁS</small><strong style="font-size:15px">Open-Meteo</strong></div></div>
+   <div class="acStatus">A helyi hőmérséklet Open-Meteo modelladata. A frissítési kísérlet 10 percenként történik, amíg az oldal nyitva van. GPS csak engedéllyel, HTTPS-en működik.</div>
+  </section>
+  <section class="acPanel"><h3>🇭🇺 MAGYARORSZÁG · MÉRT ÁLLOMÁSOK / MINIMUM–MAXIMUM</h3>
+   <div class="acStatus">Az alábbi külső állomáslistán a mérőhelyek tényleges mért értékei láthatók. A forrásoldal saját frissítési ideje érvényes; a HTML nem számol ki és nem talál ki országos szélsőértéket.</div>
+   <div class="acRow" style="margin-top:8px"><a class="acButton" href="https://metora.hu/mert-adatok/" target="_blank" rel="noopener noreferrer">MÉRT ADATOK MEGNYITÁSA ↗</a><a class="acButton" href="https://www.met.hu/idojaras/aktualis_idojaras/csapadek/" target="_blank" rel="noopener noreferrer">HUNGAROMET TÉRKÉPEK ↗</a></div>
+   <iframe id="acStationFrame" class="acStationFrame" title="Metora magyarországi meteorológiai állomások mért adatai" src="https://metora.hu/mert-adatok/" loading="lazy" referrerpolicy="no-referrer"></iframe>
+  </section>
+  <section class="acPanel"><h3>🟨 24 MEGÁLLÓ · SÁRGA MÁTRIX INDULÁSI KIJELZŐ</h3>
+   <div class="acRow"><label for="acStopSelect">MEGÁLLÓ</label><select class="acSelect" id="acStopSelect"></select><button class="acButton" id="acLoadGtfsMatrix" type="button">GTFS INDULÁSOK BETÖLTÉSE</button><button class="acButton" id="acOpenSchedule" type="button">VALÓDI MENETREND MEGNYITÁSA ↗</button></div>
+   <div class="acStatus" id="acGtfsMatrixStatus">A BKK/BKV GTFS betöltése után a kiválasztott megállóhoz valódi, mai menetrendi indulásokat keres. Nem élő indulás, hacsak nincs igazolt realtime egyezés.</div><div id="acGtfsMatrixCandidates"></div>
+   <div class="acStatus" id="acStopStatus">A korábbi 24 megállólink megőrizve. A külső menetrendből érkező indulások közvetlen beolvasása nincs igazolva, ezért a sorokban csak NINCS ADAT szerepel, amíg valós adatkapcsolat nem áll rendelkezésre.</div>
+   <div class="acMatrixWrap" style="margin-top:10px"><table class="acMatrix"><thead><tr><th>#</th><th>INDULÁS</th><th>JÁRAT</th><th>CÉL</th><th>MEGÁLLÓ</th></tr></thead><tbody id="acDepartures"></tbody></table></div>
+   <div class="acStatus">12 soros kijelzőkeret. A NINCS ADAT nem indulási idő: nincs kitalált jármű vagy menetrendi érték.</div>
+  </section>
+  <footer class="acStatus" style="padding:10px">ATTILA KÖZLEKEDÉS · FIX41 tesztbuild · GTFS közös felhőtár · Windows 10 / iPhone XR · az alapfunkciók megőrizve.</footer>
+ </div>
+</section>
+<script id="attila-center-addon-js">
+(()=>{
+ const stops=window.__ATTILA_MATRIX_STOPS=[{"url": "https://realtimenext.hu/embed/bkv/stops/F00680/schedule", "name": "Vörösvári út és Bécsi út sarok", "direction": "Kifelé"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00680/schedule", "name": "Vörösvári út és Bécsi út sarok", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/F00457/schedule", "name": "BM – Nád utca", "direction": "243-as busz"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00457/schedule", "name": "BM – Nád utca", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS008940/schedule", "name": "BM – Csobánka tér (HÉV-állomás)", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00438/schedule", "name": "BM – Gulácsy Lajos utca", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS008438/schedule", "name": "Szentendre, Egyetem", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS008436/schedule", "name": "Szentendre, Papírgyár", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00667/schedule", "name": "Aquincum", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS008434/schedule", "name": "Pomáz (HÉV-állomás)", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS009170/schedule", "name": "Pomáz, Dózsa György utca", "direction": "Menetrend"}, {"url": "https://realtimenext.hu/embed/bkv/stops/005510033/schedule", "name": "Nyugati pályaudvar", "direction": "MÁV-vonatok · minden irányban"}, {"url": "https://realtimenext.hu/embed/bkv/stops/123833/schedule", "name": "Bécsi út (Bojtár utca) – CNG-kút", "direction": "Megálló / helyszín"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00520/schedule", "name": "Bécsi út (Bojtár utca)", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/009630/schedule", "name": "Budakalász, Auchan áruház", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/040591/schedule", "name": "FESTO (Óbuda, Csillaghegyi út)", "direction": "Menetrend"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF01830/schedule", "name": "Kőbánya, Kocka utca", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00584/schedule", "name": "Óbuda, Rendelőintézet (SZTK)", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00621/schedule", "name": "Szentlélek tér", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00137/schedule", "name": "Kolosy tér", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS007976/schedule", "name": "Hűvösvölgy", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF01841/schedule", "name": "Kőbánya, Újhegyi sétány", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00611/schedule", "name": "Flórián tér", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/09142223/schedule", "name": "Szentendre, HÉV-állomás", "direction": "Menetrend"}];
+ const $=id=>document.getElementById(id);
+ const overlay=$('attilaCenterOverlay');
+ $('attilaCenterLauncher').addEventListener('click',()=>{overlay.hidden=false;document.body.style.overflow='hidden'});
+ $('acClose').addEventListener('click',()=>{overlay.hidden=true;document.body.style.overflow=''});
+ overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.hidden=true;document.body.style.overflow=''}});
+ const select=$('acStopSelect');stops.forEach((s,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(i+1)+'. '+s.name+' — '+s.direction;select.appendChild(o)});
+ function renderRows(){const s=stops[Number(select.value)||0];$('acDepartures').replaceChildren();for(let i=1;i<=12;i++){const tr=document.createElement('tr');[String(i).padStart(2,'0'),'NINCS ADAT','NINCS ADAT','NINCS ADAT',s.name].forEach((v,j)=>{const td=document.createElement('td');td.textContent=v;if(j<4)td.className='acNA';tr.appendChild(td)});$('acDepartures').appendChild(tr)}$('acStopStatus').textContent='Kiválasztott megálló: '+s.name+' · '+s.direction+' · külső stoplink: '+s.url;}
+ select.addEventListener('change',renderRows);$('acOpenSchedule').addEventListener('click',()=>window.open(stops[Number(select.value)||0].url,'_blank','noopener,noreferrer'));renderRows();
+ let coords=null, timer=null;
+ const fmt=v=>Number.isFinite(v)?v.toLocaleString('hu-HU',{maximumFractionDigits:1})+' °C':'NINCS ADAT';
+ async function fetchWeather(){if(!coords)return;const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(coords.latitude)+'&longitude='+encodeURIComponent(coords.longitude)+'&current=temperature_2m,apparent_temperature,wind_speed_10m&timezone=auto';try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json(),c=d.current||{};$('acTemp').textContent=fmt(c.temperature_2m);$('acFeels').textContent=fmt(c.apparent_temperature);$('acWind').textContent=Number.isFinite(c.wind_speed_10m)?c.wind_speed_10m.toLocaleString('hu-HU',{maximumFractionDigits:1})+' km/h':'NINCS ADAT';$('acWeatherUpdated').textContent='Mérés: '+(c.time||'NINCS ADAT')+' · '+(d.timezone||'helyi idő');}catch(e){$('acWeatherUpdated').textContent='Időjárás lekérés sikertelen: '+(e.message||e)+' · NINCS ADAT';}}
+ function startRefresh(){if(timer)clearInterval(timer);fetchWeather();timer=setInterval(fetchWeather,600000)}
+ $('acGps').addEventListener('click',()=>{if(!navigator.geolocation){$('acPlace').textContent='GPS NEM TÁMOGATOTT';return}$('acPlace').textContent='Helymeghatározás…';navigator.geolocation.getCurrentPosition(p=>{coords={latitude:p.coords.latitude,longitude:p.coords.longitude};$('acPlace').textContent='Saját GPS-hely';$('acCoords').textContent=coords.latitude.toFixed(5)+', '+coords.longitude.toFixed(5);startRefresh()},e=>{$('acPlace').textContent='NINCS ADAT';$('acWeatherUpdated').textContent='GPS hiba: '+e.message+' · Engedélyezd a helymeghatározást, és HTTPS-en nyisd meg.'},{enableHighAccuracy:true,timeout:20000,maximumAge:300000})});
+ // Automatikus hely- és időjárás-frissítési kísérlet az ATTILA KÖZPONT megnyitásakor; a GPS engedélyezését a böngésző kezeli.
+ document.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>{try{$('acGps')?.click();}catch(e){}},900);});
+ // A mért magyarországi állomáslista külső forrás; újratöltési kísérlet 10 percenként, a forrás saját frissítési rendjétől függően.
+ const stationTimer=setInterval(()=>{const f=$('acStationFrame');if(f&&f.isConnected){try{f.src=f.src;}catch(e){}}},600000);
+ window.addEventListener('pagehide',()=>{if(timer)clearInterval(timer);clearInterval(stationTimer)});
+})();
+</script>
+<!-- /ATTILA KÖZPONT KIEGÉSZÍTÉS -->
+
+<script id="attila-turmix-matrix-gtfs-addon">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const status=t=>{const e=$('acGtfsMatrixStatus');if(e)e.textContent=t;};
+ const time=t=>{const m=String(t||'').match(/^(\d+):(\d{2}):(\d{2})$/);return m?String(Math.floor(Number(m[1]))%24).padStart(2,'0')+':'+m[2]:'NINCS ADAT';};
+ function currentStop(){const arr=window.__ATTILA_MATRIX_STOPS||[],i=Number($('acStopSelect')?.value||0);return arr[i]||arr[0]||null;}
+ function candidateBox(rows){const box=$('acGtfsMatrixCandidates');if(!box)return;box.innerHTML='';if(!rows.length)return;const sel=document.createElement('select');sel.id='acGtfsMatrixCandidate';sel.className='acSelect';sel.style.width='100%';rows.forEach((s,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(s.name||'Megálló')+' · '+(s.id||'GTFS ID NINCS ADAT')+' · '+(s.code||'code NINCS ADAT');sel.appendChild(o);});const btn=document.createElement('button');btn.type='button';btn.className='acButton';btn.textContent='KIVÁLASZTOTT MEGÁLLÓ INDULÁSAI';btn.addEventListener('click',()=>load(rows[Number(sel.value)||0]));box.append(sel,btn);}
+ function renderRows(stop,rows){const body=$('acDepartures');if(!body)return;body.innerHTML='';const shown=(rows||[]).slice(0,12);for(let i=0;i<12;i++){const d=shown[i],tr=document.createElement('tr');const vals=d?[String(i+1),time(d.departure),d.routeShort||d.routeId||d.routeLong||'NINCS ADAT',d.headsign||'NINCS ADAT',d.boardingStopName||stop.name||'NINCS ADAT']:[String(i+1),'NINCS ADAT','NINCS ADAT','NINCS ADAT',stop.name||'NINCS ADAT'];vals.forEach((v,j)=>{const td=document.createElement('td');td.textContent=v;if(!d)td.className='acNA';tr.appendChild(td);});body.appendChild(tr);}status('GTFS menetrendi indulások: '+shown.length+' valódi mai adat · megálló: '+(stop.name||'NINCS ADAT')+' · stop_id: '+(stop.id||'NINCS ADAT')+'. A hiányzó sorok NINCS ADAT; nem kitalált indulások.');}
+ async function load(stop){const api=window.__ATTILA_COMMON_API,p=window.__ATTILA_COMMON_PROVIDERS?.BKV;if(!stop){status('NINCS ADAT – nincs kiválasztott megálló.');return;}if(!api||!p||!p.loaded){status('NINCS ADAT – előbb töltsd be a BKK/BKV GTFS ZIP-et a közös megállókeresőben.');return;}try{status('GTFS indulások lekérése folyamatban…');const rows=await api.getDepartures('BKV',stop);renderRows(stop,rows);}catch(e){status('MENETREND NEM ELÉRHETŐ: '+(e?.message||String(e)));renderRows(stop,[]);}}
+ async function run(){const selected=currentStop(),api=window.__ATTILA_COMMON_API,p=window.__ATTILA_COMMON_PROVIDERS?.BKV,box=$('acGtfsMatrixCandidates');if(box)box.innerHTML='';if(!selected){status('NINCS ADAT – nincs megálló a listában.');return;}if(!api||!p||!p.loaded){status('NINCS ADAT – töltsd be előbb a BKK/BKV GTFS ZIP-et a közös megállókeresőben. A 24 megálló eredeti külső menetrendlinkje továbbra is megnyitható.');return;}
+  const urlId=(String(selected.url||'').match(/\/stops\/([^/]+)\/schedule/i)||[])[1]||'',raw=urlId.toUpperCase(),m=raw.match(/^(FCS|CSF|F|CS)(\d+)$/),digits=m?m[2]:raw.replace(/\D/g,''),aliases=[raw,'F'+digits,'FCS'+digits,'CS'+digits,'CSF'+digits].filter(Boolean),found=[];
+  for(const q of aliases){const x=api.findStop('BKV',q);if(x&&!found.some(y=>String(y.id)===String(x.id)))found.push(x);}
+  if(!found.length){const target=norm(selected.name).replace(/^bm /,'');const exact=p.stops.filter(x=>norm(x.name).replace(/^bm /,'')===target);const fuzzy=exact.length?exact:p.stops.filter(x=>{const n=norm(x.name).replace(/^bm /,'');return target&&n.includes(target);});found=fuzzy.slice(0,15);}
+  if(found.length===1){await load(found[0]);return;}if(found.length>1){status('Több lehetséges GTFS-megálló található. Válassz az azonosítók alapján; nem választok találomra.');candidateBox(found);return;}status('NINCS ADAT – a 24-es külső megállólinkhez nem találtam biztos GTFS stop_id-egyezést. A külső menetrend megnyitása továbbra is működik.');renderRows({name:selected.name},[]);
  }
- let queued=false;
- function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;repairDesktopLayout();});}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
- window.addEventListener('load',schedule);window.addEventListener('resize',schedule);
- if(window.ResizeObserver){
-  const ro=new ResizeObserver(schedule);
-  for(const id of ['header','attilaMatrixBar','attilaExternalQuickLinks']){
-   const el=document.getElementById(id);if(el)ro.observe(el);
-  }
- }
- setTimeout(schedule,300);setTimeout(schedule,1000);setTimeout(schedule,2200);
+ function bind(){const b=$('acLoadGtfsMatrix');if(b&&!b.dataset.turmixBound){b.dataset.turmixBound='1';b.addEventListener('click',run);}const sel=$('acStopSelect');if(sel&&!sel.dataset.turmixBound){sel.dataset.turmixBound='1';sel.addEventListener('change',()=>{const box=$('acGtfsMatrixCandidates');if(box)box.innerHTML='';status('Kiválasztott megálló: '+(currentStop()?.name||'NINCS ADAT')+'. A GTFS indulásokhoz nyomd meg a GTFS INDULÁSOK BETÖLTÉSE gombot.');});}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
 })();
 </script>
 
