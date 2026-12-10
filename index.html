@@ -10532,5 +10532,90 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<!-- ATTILA KÖZPONT · FIX: 18 SOROS VALÓDI JÁRMŰPANEL -->
+<style id="attila-center-vehicle18-css">
+#acVehicle18{border:2px solid #ffe600;background:#080800;padding:12px;margin-top:10px;color:#ffe600}
+#acVehicle18 h3{margin:0 0 10px;color:#ffe600;font-size:18px}
+#acVehicle18 .ac18tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#acVehicle18 select,#acVehicle18 button{font:700 14px Consolas,monospace;background:#111100;color:#ffe600;border:1px solid #ffe600;border-radius:5px;padding:10px;min-height:42px;max-width:100%}
+#acVehicle18 .ac18tablewrap{overflow:auto;max-height:65vh;border:1px solid #706500}
+#acVehicle18 table{width:100%;min-width:520px;border-collapse:collapse;font:700 14px Consolas,monospace}
+#acVehicle18 th,#acVehicle18 td{padding:9px;border-bottom:1px solid #494200;text-align:left;vertical-align:top}
+#acVehicle18 th{width:34%;color:#fff58a;background:#201f00}
+#acVehicle18 td{color:#ffe600;overflow-wrap:anywhere}
+#acVehicle18 .delay-red{color:#ff5b61;font-weight:900}#acVehicle18 .delay-blue{color:#55aaff;font-weight:900}#acVehicle18 .delay-green{color:#39d98a;font-weight:900}
+#acVehicle18 .ac18status{font-size:12px;line-height:1.45;color:#d8cf6a;margin-top:8px}
+@media(max-width:700px){#acVehicle18{padding:8px}#acVehicle18 table{font-size:13px}#acVehicle18 th,#acVehicle18 td{padding:8px}}
+</style>
+<script id="attila-center-vehicle18-js">
+(()=> {
+  const $=id=>document.getElementById(id);
+  function mount(){
+    const overlay=$('attilaCenterOverlay');
+    if(!overlay||$('acVehicle18'))return;
+    const weather=overlay.querySelector('.acPanel');
+    if(!weather)return;
+    const panel=document.createElement('section');
+    panel.className='acPanel';panel.id='acVehicle18';
+    panel.innerHTML=[
+      '<h3>🚍 18 SOROS JÁRMŰPANEL · VALÓS ADATOK</h3>',
+      '<div class="ac18tools"><label for="acVehicle18Select">JÁRMŰ KIVÁLASZTÁSA</label><select id="acVehicle18Select" aria-label="Jármű kiválasztása"></select><button id="acVehicle18Refresh" type="button">ADATOK FRISSÍTÉSE</button></div>',
+      '<div class="ac18tablewrap"><table><tbody id="acVehicle18Rows"></tbody></table></div>',
+      '<div class="ac18status" id="acVehicle18Status">A panel a fő térkép valós járműadatait használja. Hiányzó mező: NINCS ADAT. Nincs kitalált járműadat.</div>'
+    ].join('');
+    weather.insertAdjacentElement('afterend',panel);
+    const fields=[
+      ['FORGALMI SZÁM',v=>v.forgalmi],
+      ['ALACSONYPADLÓS',v=>v.lowFloor===true?'IGEN':v.lowFloor===false?'NEM':null],
+      ['JÁRMŰTÍPUS',v=>v.vehicleType],
+      ['SIETÉS – KÉSÉS',v=>typeof delayHTML==='function'?delayHTML(v.delaySeconds):'NINCS ADAT',true],
+      ['JÁRAT',v=>typeof routeDisplay==='function'?routeDisplay(v):v.routeShortName||v.routeId],
+      ['LABEL',v=>v.label],
+      ['MEGÁLLÓ',v=>typeof stopDisplay==='function'?stopDisplay(v):v.stopName],
+      ['STOP ID',v=>v.stopId],
+      ['STOP SORREND',v=>v.stopSequence],
+      ['RENDSZÁM',v=>v.licensePlate],
+      ['SEBESSÉG',v=>typeof speedText==='function'?speedText(v.speedKmh):null],
+      ['SAJÁT GPS-TÁVOLSÁG',v=>typeof kmText==='function'?kmText(v.gpsDistanceKm):null],
+      ['TRIP',v=>v.tripId],
+      ['BLOKK AZONOSÍTÓ',v=>v.blockId],
+      ['FORDA',v=>typeof fordDisplay==='function'?fordDisplay(v):null],
+      ['JÁRMŰ#',v=>v.blockVehicleNumber],
+      ['JÁRMŰ ID',v=>v.vehicleId],
+      ['GPS KOORDINÁTA',v=>Number.isFinite(v.lat)&&Number.isFinite(v.lon)?v.lat.toFixed(6)+', '+v.lon.toFixed(6):null]
+    ];
+    function getVehicles(){try{return Array.isArray(vehicleData)?vehicleData:[];}catch(e){return[];}}
+    function describe(v,i){return [v.routeShortName||v.routeId||'JÁRAT NINCS ADAT',v.licensePlate||v.vehicleId||v.label||('JÁRMŰ '+(i+1))].join(' · ');}
+    function fillSelect(keep){
+      const sel=$('acVehicle18Select'),all=getVehicles();if(!sel)return;
+      const previous=keep??sel.value;sel.replaceChildren();
+      all.forEach((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=describe(v,i);sel.appendChild(o);});
+      if(all.length){const n=Number(previous);sel.value=Number.isInteger(n)&&n>=0&&n<all.length?String(n):'0';}
+      else {const o=document.createElement('option');o.value='';o.textContent='NINCS ADAT – nincs betöltött jármű';sel.appendChild(o);}
+    }
+    function render(){
+      const all=getVehicles(),idx=Number($('acVehicle18Select')?.value||0),v=all[idx],body=$('acVehicle18Rows');
+      if(!body)return;body.replaceChildren();
+      fields.forEach(([label,get,isHtml])=>{
+        let value='NINCS ADAT';if(v){try{const x=get(v);value=x===null||x===undefined||x===''?'NINCS ADAT':x;}catch(e){}}
+        const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=label;
+        if(isHtml&&v&&value!=='NINCS ADAT')td.innerHTML=value;else td.textContent=String(value);
+        tr.append(th,td);body.appendChild(tr);
+      });
+      $('acVehicle18Status').textContent=v
+        ?'Kiválasztott jármű: '+describe(v,idx)+' · '+all.length+' betöltött jármű a fő alkalmazásból. Az eltérés csak valódi TripUpdates adatból jelenik meg.'
+        :'NINCS ADAT – a fő alkalmazásban még nincs betöltött valós jármű.';
+    }
+    $('acVehicle18Select').addEventListener('change',render);
+    $('acVehicle18Refresh').addEventListener('click',()=>{const keep=$('acVehicle18Select').value;fillSelect(keep);render();});
+    fillSelect('0');render();
+    const timer=setInterval(()=>{if(!document.body.contains(panel)){clearInterval(timer);return;}const keep=$('acVehicle18Select').value;const all=getVehicles();if(all.length!==$('acVehicle18Select').options.length)fillSelect(keep);if(!overlay.hidden)render();},5000);
+    window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
+</script>
+<!-- /ATTILA KÖZPONT · 18 SOROS VALÓDI JÁRMŰPANEL -->
+
 </body>
 </html>
