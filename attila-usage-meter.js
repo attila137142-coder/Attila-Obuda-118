@@ -105,11 +105,14 @@
       status.textContent=provider+" GTFS feltöltése a privát tárba…";
       const lib=await import("https://esm.sh/@vercel/blob/client@2.9.0");
       const stamp=new Date().toISOString().replace(/[:.]/g,"-");
-      await lib.upload("attila-gtfs/"+provider+"/"+stamp+".zip",file,{
+      const uploaded=await lib.upload("attila-gtfs/"+provider+"/"+stamp+".zip",file,{
         access:"private",handleUploadUrl:"/api/gtfs-store",
         clientPayload:JSON.stringify({provider:provider,adminKey:key}),
         multipart:true,allowOverwrite:false,addRandomSuffix:false
       });
+      if(typeof window.__ATTILA_SAVE_GTFS__==="function"){
+        await window.__ATTILA_SAVE_GTFS__(file,provider,new Date().toISOString(),uploaded?.pathname||null);
+      }
       status.textContent=provider+" GTFS feltöltve. A korábbi csomag változatlanul megmaradt.";
       $("acGtfsZipFile").value="";
       await refreshBlobStatus();
@@ -119,6 +122,11 @@
     const status=$("acGtfsActionStatus"),provider=$("acGtfsProvider")?.value||"BKK";
     try{
       status.textContent=provider+" GTFS letöltése a privát közös tárból…";
+      let remoteMeta=null;
+      try{
+        const mr=await fetch("/api/gtfs-status",{cache:"no-store"});
+        if(mr.ok){const md=await mr.json();remoteMeta=md.providers&&md.providers[provider]||null;}
+      }catch(e){}
       const response=await fetch("/api/gtfs-download?provider="+encodeURIComponent(provider),{cache:"no-store"});
       if(!response.ok){const x=await response.json().catch(()=>({}));throw new Error(x.error||("HTTP "+response.status));}
       const blob=await response.blob();
@@ -128,7 +136,8 @@
       if(provider==="BKK"&&typeof window.loadBkkGtfs==="function")ok=(await window.loadBkkGtfs(file))!==false;
       else if(typeof window.loadCommonTransitProvider==="function")ok=(await window.loadCommonTransitProvider(file,provider))!==false;
       if(!ok)throw new Error("A ZIP letöltődött, de a GTFS beolvasása nem igazolt.");
-      status.textContent=provider+" GTFS letöltve és betöltve ezen a készüléken.";
+      if(typeof window.__ATTILA_SAVE_GTFS__==="function")await window.__ATTILA_SAVE_GTFS__(file,provider,remoteMeta?.uploadedAt||null,remoteMeta?.pathname||null);
+      status.textContent=provider+" GTFS letöltve, betöltve és tartósan elmentve ezen a készüléken.";
       await refreshBlobStatus();
     }catch(e){status.textContent="GTFS LETÖLTÉSI HIBA: "+(e.message||e);}
   }
