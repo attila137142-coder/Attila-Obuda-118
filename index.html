@@ -7890,7 +7890,11 @@ document.addEventListener(
       GTFS automatikus betöltése.
     */
 
-    loadBkkGtfs();
+    if(typeof window.__ATTILA_LOAD_CACHED_GTFS__==="function"){
+      await window.__ATTILA_LOAD_CACHED_GTFS__();
+    }else{
+      await loadBkkGtfs();
+    }
     updateWinRealtime();
 
   }
@@ -8419,12 +8423,13 @@ window.extractFutarVehicles = function(json){
   "use strict";
   const DB_NAME="attila_kozlekedes_library_v1";
   const DB_VER=1;
-  let db=null;
+  let db=null, dbPromise=null;
   const $id=id=>document.getElementById(id);
   function status(t){const e=$id("pdfLibraryStatus");if(e)e.textContent=t;}
   function openDb(){
-    return new Promise((resolve,reject)=>{
-      if(db){resolve(db);return;}
+    if(db)return Promise.resolve(db);
+    if(dbPromise)return dbPromise;
+    dbPromise=new Promise((resolve,reject)=>{
       const r=indexedDB.open(DB_NAME,DB_VER);
       r.onupgradeneeded=()=>{
         const d=r.result;
@@ -8433,12 +8438,14 @@ window.extractFutarVehicles = function(json){
         if(!d.objectStoreNames.contains("meta")) d.createObjectStore("meta",{keyPath:"key"});
       };
       r.onsuccess=()=>{db=r.result;resolve(db)};
-      r.onerror=()=>reject(r.error||new Error("IndexedDB HIBA"));
+      r.onerror=()=>{dbPromise=null;reject(r.error||new Error("IndexedDB HIBA"));};
     });
+    return dbPromise;
   }
   function tx(store,mode){return db.transaction(store,mode).objectStore(store)}
   function put(store,obj){return new Promise((res,rej)=>{const r=tx(store,"readwrite").put(obj);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
   function getAll(store){return new Promise((res,rej)=>{const r=tx(store,"readonly").getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
+  function getOne(store,key){return new Promise((res,rej)=>{const r=tx(store,"readonly").get(key);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}
   function clearStore(store){return new Promise((res,rej)=>{const r=tx(store,"readwrite").clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
   function del(store,key){return new Promise((res,rej)=>{const r=tx(store,"readwrite").delete(key);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
   function fileId(name,size,lastModified){return String(name)+"|"+String(size)+"|"+String(lastModified||0)}
@@ -8457,9 +8464,9 @@ window.extractFutarVehicles = function(json){
     for(const f of files){if(map.size>=30 && !map.has(fileId(f.name,f.size,f.lastModified)))continue;const id=fileId(f.name,f.size,f.lastModified);map.set(id,{id,name:f.name,size:f.size,lastModified:f.lastModified||0,type:f.type||"application/pdf",blob:f})}
     const items=[...map.values()].slice(0,30);await clearStore("pdfs");for(const x of items)await put("pdfs",x);await renderSavedPdfs();
   }
-  async function saveGtfs(file,provider){
+  async function saveGtfs(file,provider,cloudUpdatedAt=null,cloudPathname=null){
     if(!file)return;
-    await put("gtfs",{provider,name:file.name,size:file.size,lastModified:file.lastModified||0,blob:file});
+    await put("gtfs",{provider,name:file.name,size:file.size,lastModified:file.lastModified||0,blob:file,cloudUpdatedAt,cloudPathname});
     status(""+provider+" GTFS tartósan elmentve: "+file.name);
   }
   async function restoreGtfs(){
@@ -8472,6 +8479,53 @@ window.extractFutarVehicles = function(json){
     }
     if(all.length)status("Mentett VOLÁN/MÁV GTFS visszatöltve: "+all.map(x=>x.provider).join(" + "));
   }
+  async function syncCloudGtfs(){
+    const statusEl=$id("gtfsCloudStatus");
+    try{
+      const response=await fetch("/api/gtfs-status",{cache:"no-store"});
+      if(!response.ok)throw new Error("GTFS tárhely HTTP "+response.status);
+      const data=await response.json();
+      if(!data.ok)throw new Error(data.error||"GTFS tárhely nem olvasható");
+      for(const provider of ["BKK","VOLAN","MAV"]){
+        const remote=data.providers&&data.providers[provider];
+        if(!remote||!remote.active)continue;
+        const local=await getOne("gtfs",provider);
+        if(local&&remote.pathname&&local.cloudPathname===remote.pathname)continue;
+        if(local&&remote.uploadedAt&&local.cloudUpdatedAt===remote.uploadedAt)continue;
+        if(statusEl)statusEl.textContent=provider+" GTFS közös tár: új verzió keresése…";
+        const download=await fetch("/api/gtfs-download?provider="+encodeURIComponent(provider),{cache:"no-store"});
+        if(!download.ok)throw new Error(provider+" GTFS letöltés HTTP "+download.status);
+        const blob=await download.blob();
+        if(blob.size<22)throw new Error(provider+" GTFS ZIP üres vagy hibás.");
+        const file=new File([blob],provider+".zip",{type:"application/zip",lastModified:Date.now()});
+        let loaded=false;
+        if(provider==="BKK"&&typeof window.loadBkkGtfs==="function")loaded=(await window.loadBkkGtfs(file))!==false;
+        else if(typeof window.loadCommonTransitProvider==="function")loaded=(await window.loadCommonTransitProvider(file,provider))!==false;
+        if(!loaded)throw new Error(provider+" GTFS beolvasása nem sikerült; a korábbi helyi példányt megtartottuk.");
+        await saveGtfs(file,provider,remote.uploadedAt||null,remote.pathname||null);
+        if(typeof logLine==="function")logLine(provider+" GTFS közös tárból frissítve: "+(blob.size/1048576).toFixed(1)+" MB.");
+      }
+      if(statusEl)statusEl.textContent="GTFS közös tár ellenőrizve · BKK / VOLÁN / MÁV · "+new Date().toLocaleString("hu-HU");
+    }catch(e){
+      if(statusEl)statusEl.textContent="GTFS közös tár ellenőrzése most nem sikerült: "+(e.message||e);
+      if(typeof logLine==="function")logLine("GTFS közös tár automatikus ellenőrzés HIBA: "+(e.message||e));
+    }
+  }
+  async function loadCachedOrCloudGtfs(){
+    window.__ATTILA_GTFS_STARTUP_HANDLED__=true;
+    await openDb();
+    await restoreGtfs();
+    await syncCloudGtfs();
+    const localBkk=await getOne("gtfs","BKK");
+    if(!gtfsLoaded&&!localBkk){
+      if(typeof logLine==="function")logLine("BKK GTFS: nincs helyi vagy közös felhős példány; első betöltés a hivatalos BKK forrásból.");
+      const ok=await window.loadBkkGtfs();
+      if(ok&&window.__ATTILA_BKK_GTFS_BLOB__)await saveGtfs(window.__ATTILA_BKK_GTFS_BLOB__,"BKK");
+    }
+  }
+  window.__ATTILA_SAVE_GTFS__=saveGtfs;
+  window.__ATTILA_GET_GTFS__=provider=>getOne("gtfs",provider);
+  window.__ATTILA_LOAD_CACHED_GTFS__=loadCachedOrCloudGtfs;
   async function blobToDataUrl(blob){return await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
   async function exportLibrary(){
     const pdfs=await getAll("pdfs"),gtfs=await getAll("gtfs");
@@ -8504,8 +8558,9 @@ window.extractFutarVehicles = function(json){
       bf?.addEventListener("change",async e=>{const f=e.target.files?.[0];if(f){try{await window.loadBkkGtfs(f);await saveGtfs(f,"BKK");}catch(err){status("BKK GTFS helyi betöltési hiba: "+(err?.message||err));}}});
       vf?.addEventListener("change",e=>{const f=e.target.files?.[0];if(f)saveGtfs(f,"VOLAN")});
       mf?.addEventListener("change",e=>{const f=e.target.files?.[0];if(f)saveGtfs(f,"MAV")});
-      await renderSavedPdfs();await restoreGtfs();
-      logLine("FIX27: PDF + VOLÁN/MÁV tartós tár inicializálva.");
+      await renderSavedPdfs();
+      if(!window.__ATTILA_GTFS_STARTUP_HANDLED__)await restoreGtfs();
+      logLine("FIX27: PDF + BKK/VOLÁN/MÁV tartós tár inicializálva.");
     }catch(e){status("Tartós tár HIBA: "+e.message);if(typeof logLine==="function")logLine("FIX27 tár HIBA: "+e.message)}
   });
 })();
