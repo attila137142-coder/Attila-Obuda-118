@@ -43,9 +43,9 @@
       "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px'>"+
         "<div style='background:#102a35;padding:9px;border-radius:8px'><div style='font-size:12px;color:#b5d5e0'>INTERNET · MA</div><b id='acTrafficInternetDay' style='font-size:20px;color:#5ee7ff'>0 MB</b></div>"+
         "<div style='background:#102a35;padding:9px;border-radius:8px'><div style='font-size:12px;color:#b5d5e0'>INTERNET · HÓNAP</div><b id='acTrafficInternetMonth' style='font-size:20px;color:#5ee7ff'>0 MB</b></div>"+
-        "<div style='background:#102a35;padding:9px;border-radius:8px'><div style='font-size:12px;color:#b5d5e0'>VERCEL API · HÓNAP</div><b id='acTrafficVercelMonth' style='font-size:20px;color:#72e6a8'>0 MB</b></div>"+
+        "<div style='background:#102a35;padding:9px;border-radius:8px'><div style='font-size:12px;color:#b5d5e0'>MÉRT VERCEL API-VÁLASZ · HÓNAP</div><b id='acTrafficVercelMonth' style='font-size:20px;color:#72e6a8'>0 MB</b></div>"+
       "</div>"+
-      "<div id='acTrafficMeterNote' style='font-size:12px;color:#c4d6df;line-height:1.45;margin:8px 0'>A számláló ezen a készüléken méri az alkalmazás által feldolgozott adatválaszokat. Nem azonos a mobilszolgáltató teljes számlázott forgalmával.</div>"+
+      "<div id='acTrafficMeterNote' style='font-size:12px;color:#c4d6df;line-height:1.45;margin:8px 0'>A számláló ezen a készüléken az alkalmazás által olvasott, megjelölt adatválaszokat méri. Nem tartalmazza teljesen a térképcsempéket, PDF-iframe letöltéseket, böngészőforgalmat vagy a Vercel fiók más eszközeinek használatát; ezért nem hivatalos számlázási mérő.</div>"+
       "<hr style='border:0;border-top:1px solid #2a4b59;margin:10px 0'>"+
       "<div style='font-weight:800;color:#ffe58a;margin-bottom:6px'>VERCEL BLOB – TÉNYLEGES TÁROLT ADAT</div>"+
       "<div id='acGtfsCloudStatus' style='font-size:13px;color:#c8dce5'>Tárhelyadatok lekérése…</div>"+
@@ -136,8 +136,9 @@
     if(/VehiclePositions\.pb/i.test(url))return {label:"BKK járműpozíciók",kind:"internet"};
     if(/TripUpdates\.pb/i.test(url))return {label:"BKK menetfrissítések",kind:"internet"};
     if(/vehicles-for-location\.json/i.test(url))return {label:"BKK FUTÁR",kind:"internet"};
+    if(/public-gtfs\/budapest_gtfs\.zip/i.test(url))return {label:"BKK statikus GTFS ZIP",kind:"internet"};
     if(/api\.open-meteo\.com/i.test(url))return {label:"Időjárás",kind:"internet"};
-    try{const u=new URL(url,location.href);if(u.origin===location.origin&&u.pathname.startsWith("/api/"))return {label:"Vercel API",kind:"vercel"};}catch(e){}
+    try{const u=new URL(url,location.href);if(u.origin===location.origin&&u.pathname.startsWith("/api/"))return {label:"Vercel API",kind:"vercel"};if(/(^|\.)blob\.vercel-storage\.com$/i.test(u.hostname))return {label:"Vercel Blob",kind:"vercel"};}catch(e){}
     return null;
   }
   if(!window.__ATTILA_TRAFFIC_FETCH_WRAPPED__){
