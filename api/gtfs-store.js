@@ -1,4 +1,5 @@
-const { handleUpload, get, put } = require("@vercel/blob");
+const { get, put } = require("@vercel/blob");
+const { handleUpload } = require("@vercel/blob/client");
 const crypto = require("node:crypto");
 
 function safeEqual(a, b) {
