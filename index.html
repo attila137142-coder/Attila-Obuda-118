@@ -10196,7 +10196,25 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function findStopsById(q){const hits=[];for(const [key,label,p] of providerEntries()){for(const st of p.stops||[]){if(String(st.id)===q||String(st.code||'')===q)hits.push({key,label,p,st,exact:true});else if(String(st.id).toLowerCase().includes(q.toLowerCase()))hits.push({key,label,p,st,exact:false});}}return hits.sort((a,b)=>Number(b.exact)-Number(a.exact));}
   function openStopSearchResult(q){const field=$('commonStopSearch');if(field){field.value=q;field.dispatchEvent(new Event('input',{bubbles:true}));}if(typeof window.commonTransitStopSearch==='function')window.commonTransitStopSearch();const panel=$('commonStopPanel');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});}
   function doStopIdSearch(inputId,resultId){const q=String($(inputId)?.value||'').trim();if(!q){showResult(resultId,'Írd be a teljes GTFS stop_id azonosítót.');return;}const hits=findStopsById(q).slice(0,30);if(!hits.length){showResult(resultId,'NINCS TALÁLAT: '+escape(q)+'. Ellenőrizd, hogy a megfelelő szolgáltató GTFS-e be van-e töltve.');return;}showResult(resultId,`<b>${hits.length} találat</b><br>`+hits.map(h=>hitButton(h.label,h.st)).join(''));}
-  function liveRows(){const rows=[];const b=Array.isArray(window.vehicleData)?window.vehicleData:[];b.forEach(v=>rows.push({provider:'BKK / BKV',raw:v,route:v.routeShortName||v.routeId,plate:v.licensePlate||v.label||v.vehicleId,type:v.vehicleType,lat:Number(v.lat),lon:Number(v.lon),id:v.vehicleId||v.id}));const r=Array.isArray(window.regionalRealtimeRows)?window.regionalRealtimeRows:[];r.forEach(v=>rows.push({provider:v.provider||'VOLÁN / MÁV',raw:v,route:v.routeShortName||v.route||v.routeId,plate:v.plate||v.licensePlate||v.vehicleId,type:v.vehicleType,lat:Number(v.lat),lon:Number(v.lon),id:v.vehicleId||v.id}));const mav=Array.isArray(window.ATTIlaMavVehicles)?window.ATTIlaMavVehicles:[];mav.forEach(v=>rows.push({provider:'MÁV',raw:v,route:v.trip?.domesticResTrainNumber||v.trip?.gtfsId,plate:v.label||v.vehicleId,type:v.vehicleType,lat:Number(v.lat),lon:Number(v.lon),id:v.vehicleId||v.id,speed:v.speed}));return rows;}
+  function liveRows(){
+    const rows=[],seen=new Set();
+    const add=(provider,v,route,plate,type)=>{
+      const id=v.vehicleId||v.id||v.plate||v.label||v.trip?.gtfsId||v.trip||'';
+      const key=String(provider)+'|'+String(id)+'|'+String(v.lat??'')+'|'+String(v.lon??'');
+      if(seen.has(key))return;
+      seen.add(key);
+      rows.push({provider,raw:v,route:route||v.routeShortName||v.route||v.routeId,plate:plate||v.plate||v.licensePlate||v.label||v.vehicleId,type:type||v.vehicleType||v.type,lat:Number(v.lat),lon:Number(v.lon),id:id||null,speed:v.speed});
+    };
+    const b=Array.isArray(window.vehicleData)?window.vehicleData:[];
+    b.forEach(v=>add('BKK / BKV',v,v.routeShortName||v.routeId,v.licensePlate||v.label||v.vehicleId,v.vehicleType));
+    const win=Array.isArray(window.winRealtimeRows)?window.winRealtimeRows:[];
+    win.forEach(v=>add(v.provider||'VOLÁN / MÁV',v,v.route,v.plate||v.label||v.vehicleId,v.vehicleType));
+    const r=Array.isArray(window.regionalRealtimeRows)?window.regionalRealtimeRows:[];
+    r.forEach(v=>add(v.provider||'VOLÁN / MÁV',v,v.routeShortName||v.route||v.routeId,v.plate||v.licensePlate||v.vehicleId,v.vehicleType));
+    const mav=Array.isArray(window.ATTIlaMavVehicles)?window.ATTIlaMavVehicles:[];
+    mav.forEach(v=>add('MÁV',v,v.trip?.domesticResTrainNumber||v.trip?.gtfsId,v.label||v.vehicleId,v.vehicleType));
+    return rows;
+  }
   function coordinates(){const lat=Number.parseFloat($('gpsLat')?.textContent||''),lon=Number.parseFloat($('gpsLon')?.textContent||'');if(Number.isFinite(lat)&&Number.isFinite(lon))return{lat,lon};const a=Number.parseFloat($('attiGpsLat')?.textContent||''),b=Number.parseFloat($('attiGpsLon')?.textContent||'');return Number.isFinite(a)&&Number.isFinite(b)?{lat:a,lon:b}:null;}
   function distance(a,b){const rad=x=>x*Math.PI/180,R=6371000,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(q));}
   function typeSearch(){const q=norm($('fix32TypeQuery')?.value);if(!q){showResult('fix32TypeResult','Írj be járműtípust.');return;}const found=liveRows().filter(v=>norm(v.type).includes(q));showResult('fix32TypeResult',found.length?found.slice(0,30).map(v=>`<div class="fix32ProviderLine"><b>${escape(v.provider)}</b> · ${escape(v.route||'NINCS ADAT')} · ${escape(v.plate||'NINCS ADAT')} · ${escape(v.type)}</div>`).join(''):'NINCS ADAT – a betöltött valódi realtime járműrekordok között nincs ilyen járműtípus. A statikus GTFS nem szolgál járműtípus-adatbázisként.');}
