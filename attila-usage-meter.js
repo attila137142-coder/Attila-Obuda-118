@@ -53,7 +53,7 @@
         "<select id='acGtfsProvider' aria-label='GTFS szolgáltató' style='min-width:120px;flex:1'><option value='BKK'>BKK / BKV</option><option value='VOLAN'>VOLÁN</option><option value='MAV'>MÁV</option></select>"+
         "<input id='acGtfsZipFile' type='file' accept='.zip,application/zip,application/x-zip-compressed' aria-label='GTFS ZIP kiválasztása' style='min-width:160px;flex:2;color:#fff'>"+
       "</div>"+
-      "<input id='acGtfsAdminKey' type='password' autocomplete='off' placeholder='Felhőfeltöltési kulcs – csak feltöltéshez' style='width:100%;margin-top:7px;background:#10232d;color:#fff'>"+
+      "<div id='acGtfsUploadAuthNote' style='font-size:12px;color:#ffe58a;margin-top:7px'>A felhőfeltöltéshez külön adminisztrátori jogosultság szükséges. A kulcsot ne írd be az előnézeti oldalra.</div>"+
       "<div style='display:flex;gap:7px;flex-wrap:wrap;margin-top:8px'>"+
         "<button id='acGtfsUploadBtn' type='button'>GTFS FELTÖLTÉSE</button>"+
         "<button id='acGtfsDownloadBtn' type='button'>LEGÚJABB LETÖLTÉSE</button>"+
@@ -95,11 +95,11 @@
     }catch(e){el.textContent="Vercel GTFS-tárhely állapota most nem olvasható: "+(e.message||e);}
   }
   async function uploadGtfs(){
-    const status=$("acGtfsActionStatus"),file=$("acGtfsZipFile")?.files?.[0],provider=$("acGtfsProvider")?.value||"BKK",key=$("acGtfsAdminKey")?.value||"";
+    const status=$("acGtfsActionStatus"),file=$("acGtfsZipFile")?.files?.[0],provider=$("acGtfsProvider")?.value||"BKK",key="";
     try{
       if(!file)throw new Error("Válaszd ki a szolgáltató GTFS ZIP-fájlját.");
       if(file.size<4||file.size>120*1024*1024)throw new Error("A ZIP mérete nem megfelelő (maximum 120 MB).");
-      if(!key.trim())throw new Error("A biztonságos feltöltéshez add meg a felhőfeltöltési kulcsot.");
+      throw new Error("Az előnézeti változatban a felhőfeltöltés szándékosan le van tiltva. A tárhely megtekintése és a letöltés kipróbálható; feltöltéshez a biztonságos éles adminisztrátori műveletet kell használni.");
       const sig=new Uint8Array(await file.slice(0,4).arrayBuffer());
       if(sig[0]!==0x50||sig[1]!==0x4b)throw new Error("A kiválasztott fájl nem ZIP-archívum.");
       status.textContent=provider+" GTFS feltöltése a privát tárba…";

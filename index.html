@@ -927,7 +927,7 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
 
 <section id="attilaWeatherPanel" role="dialog" aria-modal="true" aria-labelledby="attilaWeatherTitle" hidden>
   <div class="attila-weather-head">
-    <div><h2 id="attilaWeatherTitle">🌦 HELYI IDŐJÁRÁS</h2><div id="attilaWeatherLocation" class="attila-weather-muted">Helyadat betöltése…</div></div>
+    <div><h2 id="attilaWeatherTitle">🌦 RÉSZLETES IDŐJÁRÁS · HELYI + ORSZÁGOS</h2><div id="attilaWeatherLocation" class="attila-weather-muted">Helyadat betöltése…</div></div>
     <button id="attilaWeatherClose" type="button" aria-label="Időjárás bezárása">✕ BEZÁR</button>
   </div>
   <div id="attilaWeatherStatus" class="attila-weather-status">Az időjárási adatok lekérése még nem indult el.</div>
@@ -1672,6 +1672,7 @@ let map = null;
 let vehicleLayer = null;
 let myMarker = null;
 let myGpsRadiusCircle = null;
+let myGpsDistanceRings = [];
 let mavRailLayer = null;
 let myPos = null;
 let gpsWatchId = null;
@@ -5723,6 +5724,24 @@ function updateGPS(
     myGpsRadiusCircle.setLatLng([myPos.lat,myPos.lon]);
   }
 
+  /* Külön távolsági keresőgyűrűk a valódi GPS körül: 200 m, 500 m, 1 km. */
+  const ringSpecs=[
+    {radius:200,color:"#5ee7ff"},
+    {radius:500,color:"#39d98a"},
+    {radius:1000,color:"#ffd166"}
+  ];
+  ringSpecs.forEach((spec,index)=>{
+    const ring=myGpsDistanceRings[index];
+    if(!ring){
+      myGpsDistanceRings[index]=L.circle([myPos.lat,myPos.lon],{
+        radius:spec.radius,color:spec.color,weight:1.5,dashArray:"3 5",
+        fillOpacity:0,interactive:false
+      }).addTo(map);
+    }else{
+      ring.setLatLng([myPos.lat,myPos.lon]);
+    }
+  });
+
   /* Első valódi GPS-fixnél azonnal a helyzetre nyitjuk a térképet, 2 km-es körrel. */
   if(!window._attilaGpsMapCentered){
     window._attilaGpsMapCentered=true;
@@ -7169,24 +7188,23 @@ function vehicleCard(
 
     <div class="field"><b>JÁRAT</b><span>${escapeHtml(routeDisplay(item))}</span></div>
     <div class="field"><b>LABEL</b><span>${escapeHtml(val(item.label))}</span></div>
-    <div class="field"><b>MEGÁLLÓ</b><span>${escapeHtml(stopDisplay(item))}</span></div>
-    <div class="field"><b>STOP ID</b><span>${escapeHtml(val(item.stopId))}</span></div>
-    <div class="field"><b>STOP SORREND</b><span>${escapeHtml(val(item.stopSequence))}</span></div>
-    <div class="field"><b>ELTÉRÉS</b><span>${delay}</span></div>
-    <div class="field"><b>JÁRMŰTÍPUS</b><span>${escapeHtml(val(item.vehicleType))}</span></div>
-    <div class="field"><b>ALACSONYPADLÓS</b><span>${escapeHtml(lowFloor)}</span></div>
+    <div class="field"><b>FORDA</b><span>${escapeHtml(fordDisplay(item))}</span></div>
     <div class="field"><b>RENDSZÁM</b><span>${escapeHtml(val(item.licensePlate))}</span></div>
     <div class="field"><b>FORGALMI</b><span>${escapeHtml(val(item.forgalmi))}</span></div>
+    <div class="field"><b>MEGÁLLÓ</b><span>${escapeHtml(stopDisplay(item))}</span></div>
     <div class="field"><b>SEBESSÉG</b><span>${escapeHtml(speedText(item.speedKmh))}</span></div>
     <div class="field"><b>SAJÁT GPS</b><span>${escapeHtml(kmText(item.gpsDistanceKm))}</span></div>
-    <div class="field"><b>TRIP</b><span>${escapeHtml(val(item.tripId))}</span></div>
-    <div class="field"><b>BLOKK AZONOSÍTÓ</b><span>${escapeHtml(val(item.blockId))}</span></div>
-
-    <div class="field"><b>FORDA</b><span>${escapeHtml(fordDisplay(item))}</span></div>
-    <div class="field"><b>JÁRMŰ#</b><span>${escapeHtml(val(item.blockVehicleNumber))}</span></div>
     <div class="field"><b>JÁRMŰ ID</b><span>${escapeHtml(val(item.vehicleId))}</span></div>
-    <div class="field"><b>GPS</b><span>${escapeHtml(Number.isFinite(item.lat) && Number.isFinite(item.lon) ? item.lat.toFixed(8)+", "+item.lon.toFixed(8) : "NINCS ADAT")}</span></div>
-    <div class="field"><b>WINMENETREND</b><span>${winMenetrendLinks(item)}</span></div>
+    <div class="field"><b>ELTÉRÉS</b><span>${delay}</span></div>
+    <div class="field"><b>JÁRMŰTÍPUS</b><span>${escapeHtml(val(item.vehicleType))}</span></div>
+    <div class="field"><b>BLOKK AZONOSÍTÓ</b><span>${escapeHtml(val(item.blockId))}</span></div>
+    <div class="field"><b>JÁRMŰ#</b><span>${escapeHtml(val(item.blockVehicleNumber))}</span></div>
+    <div class="field"><b>ALACSONYPADLÓS</b><span>${escapeHtml(lowFloor)}</span></div>
+    <div class="field"><b>TRIP</b><span>${escapeHtml(val(item.tripId))}</span></div>
+    <div class="field"><b>STOP ID</b><span>${escapeHtml(val(item.stopId))}</span></div>
+    <div class="field"><b>STOP SORREND</b><span>${escapeHtml(val(item.stopSequence))}</span></div>
+    <div class="field"><b>IRÁNY</b><span>${escapeHtml(val(item.directionId ?? item.direction ?? item.heading))}</span></div>
+    <div class="small" style="margin-top:7px">KÜLSŐ MENETREND: ${winMenetrendLinks(item)}</div>
   `;
 
   card.addEventListener("click", async ()=>{
@@ -9052,10 +9070,24 @@ window.extractFutarVehicles = function(json){
       const updated=v?.lastUpdated===null||v?.lastUpdated===undefined||v?.lastUpdated===""?null:Number(v.lastUpdated);
       const updatedText=Number.isFinite(updated)?new Date(updated>1e12?updated:updated*1000).toLocaleString("hu-HU"):"NINCS ADAT";
       const vals=[
-        ["JÁRAT",trainNo], ["JÁRMŰCÍMKE",label], ["JÁRMŰ ID",v?.vehicleId], ["TRIP",trip],
-        ["ELTÉRÉS",delayText], ["JÁRMŰTÍPUS",v?.vehicleType], ["ALACSONYPADLÓS",v?.lowFloor===true?"IGEN":v?.lowFloor===false?"NEM":null],
-        ["RENDSZÁM",v?.licensePlate], ["FORGALMI",v?.forgalmi], ["SEBESSÉG",speed===null?null:speed.toFixed(1)+" km/h"],
-        ["UTOLSÓ FRISSÍTÉS",updatedText], ["GPS",hasGps?lat.toFixed(6)+", "+lon.toFixed(6):null], ["FORRÁS","MÁVPlusz / EMMA"]
+        ["JÁRAT",trainNo],
+        ["LABEL",label],
+        ["FORDA",null],
+        ["RENDSZÁM",v?.licensePlate],
+        ["FORGALMI",v?.forgalmi],
+        ["MEGÁLLÓ",v?.nextStop?.name||v?.nextStop?.stopName],
+        ["SEBESSÉG",speed===null?null:speed.toFixed(1)+" km/h"],
+        ["SAJÁT GPS",hasGps?lat.toFixed(6)+", "+lon.toFixed(6):null],
+        ["JÁRMŰ ID",v?.vehicleId],
+        ["ELTÉRÉS",delayText],
+        ["JÁRMŰTÍPUS",v?.vehicleType],
+        ["BLOKK AZONOSÍTÓ",v?.blockId||v?.block_id],
+        ["JÁRMŰ#",v?.vehicleNumber||v?.fleetNumber],
+        ["ALACSONYPADLÓS",v?.lowFloor===true?"IGEN":v?.lowFloor===false?"NEM":null],
+        ["TRIP",trip],
+        ["STOP ID",v?.nextStop?.gtfsId||v?.nextStop?.stopId],
+        ["STOP SORREND",v?.nextStop?.stopSequence],
+        ["IRÁNY",v?.heading===null||v?.heading===undefined?null:String(v.heading)+"°"]
       ];
       const card=document.createElement("div");
       card.className="vehicleCard attiMavVehicleCard";
@@ -9504,12 +9536,12 @@ body.attila-map-fullscreen-on #attilaMapFullscreenBtn{z-index:2100!important;top
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
- let busy=false, lastLoadedAt=0, lastWeatherKey='';
+ let busy=false, lastLoadedAt=0, lastWeatherKey='', autoRefreshTimer=null;
  const panel=$('attilaWeatherPanel'), toggle=$('attilaWeatherToggle');
  if(!panel||!toggle)return;
  function setStatus(msg,error){const e=$('attilaWeatherStatus');e.textContent=msg;e.classList.toggle('error',!!error);}
- function openPanel(){panel.hidden=false;panel.style.display='block';panel.style.visibility='visible';panel.style.pointerEvents='auto';toggle.setAttribute('aria-expanded','true');document.body.classList.add('attila-weather-open');try{panel.scrollTop=0;}catch(e){}if(!lastLoadedAt||Date.now()-lastLoadedAt>10*60*1000){setTimeout(()=>{if(!panel.hidden)loadWeather(false);},80);}}
- function closePanel(){panel.hidden=true;panel.style.display='none';toggle.setAttribute('aria-expanded','false');document.body.classList.remove('attila-weather-open');}
+ function openPanel(){panel.hidden=false;panel.style.display='block';panel.style.visibility='visible';panel.style.pointerEvents='auto';toggle.setAttribute('aria-expanded','true');document.body.classList.add('attila-weather-open');try{panel.scrollTop=0;}catch(e){}if(!lastLoadedAt||Date.now()-lastLoadedAt>10*60*1000){setTimeout(()=>{if(!panel.hidden)loadWeather(false);},80);}if(autoRefreshTimer)clearInterval(autoRefreshTimer);autoRefreshTimer=setInterval(()=>{if(!panel.hidden&&!document.hidden)loadWeather(true);},10*60*1000);}
+ function closePanel(){panel.hidden=true;panel.style.display='none';toggle.setAttribute('aria-expanded','false');document.body.classList.remove('attila-weather-open');if(autoRefreshTimer){clearInterval(autoRefreshTimer);autoRefreshTimer=null;}}
  function locationNow(){
   let lat=NaN,lon=NaN,label='';
   try{if(typeof myPos!=='undefined'&&myPos&&Number.isFinite(+myPos.lat)&&Number.isFinite(+myPos.lon)){lat=+myPos.lat;lon=+myPos.lon;label='Saját GPS-helyzet';}}catch(e){}
@@ -10164,19 +10196,109 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function findStopsById(q){const hits=[];for(const [key,label,p] of providerEntries()){for(const st of p.stops||[]){if(String(st.id)===q||String(st.code||'')===q)hits.push({key,label,p,st,exact:true});else if(String(st.id).toLowerCase().includes(q.toLowerCase()))hits.push({key,label,p,st,exact:false});}}return hits.sort((a,b)=>Number(b.exact)-Number(a.exact));}
   function openStopSearchResult(q){const field=$('commonStopSearch');if(field){field.value=q;field.dispatchEvent(new Event('input',{bubbles:true}));}if(typeof window.commonTransitStopSearch==='function')window.commonTransitStopSearch();const panel=$('commonStopPanel');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});}
   function doStopIdSearch(inputId,resultId){const q=String($(inputId)?.value||'').trim();if(!q){showResult(resultId,'Írd be a teljes GTFS stop_id azonosítót.');return;}const hits=findStopsById(q).slice(0,30);if(!hits.length){showResult(resultId,'NINCS TALÁLAT: '+escape(q)+'. Ellenőrizd, hogy a megfelelő szolgáltató GTFS-e be van-e töltve.');return;}showResult(resultId,`<b>${hits.length} találat</b><br>`+hits.map(h=>hitButton(h.label,h.st)).join(''));}
-  function liveRows(){const rows=[];const b=Array.isArray(window.vehicleData)?window.vehicleData:[];b.forEach(v=>rows.push({provider:'BKK / BKV',raw:v,route:v.routeShortName||v.routeId,plate:v.licensePlate||v.label||v.vehicleId,type:v.vehicleType,lat:Number(v.lat),lon:Number(v.lon),id:v.vehicleId||v.id}));const r=Array.isArray(window.regionalRealtimeRows)?window.regionalRealtimeRows:[];r.forEach(v=>rows.push({provider:v.provider||'VOLÁN / MÁV',raw:v,route:v.routeShortName||v.route||v.routeId,plate:v.plate||v.licensePlate||v.vehicleId,type:v.vehicleType,lat:Number(v.lat),lon:Number(v.lon),id:v.vehicleId||v.id}));const mav=Array.isArray(window.ATTIlaMavVehicles)?window.ATTIlaMavVehicles:[];mav.forEach(v=>rows.push({provider:'MÁV',raw:v,route:v.trip?.domesticResTrainNumber||v.trip?.gtfsId,plate:v.label||v.vehicleId,type:v.vehicleType,lat:Number(v.lat),lon:Number(v.lon),id:v.vehicleId||v.id,speed:v.speed}));return rows;}
+  function liveRows(){
+    const rows=[],seen=new Set();
+    const add=(provider,v,route,plate,type)=>{
+      const id=v.vehicleId||v.id||v.plate||v.label||v.trip?.gtfsId||v.trip||'';
+      const key=String(provider)+'|'+String(id)+'|'+String(v.lat??'')+'|'+String(v.lon??'');
+      if(seen.has(key))return;
+      seen.add(key);
+      rows.push({provider,raw:v,route:route||v.routeShortName||v.route||v.routeId,plate:plate||v.plate||v.licensePlate||v.label||v.vehicleId,type:type||v.vehicleType||v.type,lat:Number(v.lat),lon:Number(v.lon),id:id||null,speed:v.speed});
+    };
+    const b=Array.isArray(window.vehicleData)?window.vehicleData:[];
+    b.forEach(v=>add('BKK / BKV',v,v.routeShortName||v.routeId,v.licensePlate||v.label||v.vehicleId,v.vehicleType));
+    const win=Array.isArray(window.winRealtimeRows)?window.winRealtimeRows:[];
+    win.forEach(v=>add(v.provider||'VOLÁN / MÁV',v,v.route,v.plate||v.label||v.vehicleId,v.vehicleType));
+    const r=Array.isArray(window.regionalRealtimeRows)?window.regionalRealtimeRows:[];
+    r.forEach(v=>add(v.provider||'VOLÁN / MÁV',v,v.routeShortName||v.route||v.routeId,v.plate||v.licensePlate||v.vehicleId,v.vehicleType));
+    const mav=Array.isArray(window.ATTIlaMavVehicles)?window.ATTIlaMavVehicles:[];
+    mav.forEach(v=>add('MÁV',v,v.trip?.domesticResTrainNumber||v.trip?.gtfsId,v.label||v.vehicleId,v.vehicleType));
+    return rows;
+  }
   function coordinates(){const lat=Number.parseFloat($('gpsLat')?.textContent||''),lon=Number.parseFloat($('gpsLon')?.textContent||'');if(Number.isFinite(lat)&&Number.isFinite(lon))return{lat,lon};const a=Number.parseFloat($('attiGpsLat')?.textContent||''),b=Number.parseFloat($('attiGpsLon')?.textContent||'');return Number.isFinite(a)&&Number.isFinite(b)?{lat:a,lon:b}:null;}
   function distance(a,b){const rad=x=>x*Math.PI/180,R=6371000,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(q));}
   function typeSearch(){const q=norm($('fix32TypeQuery')?.value);if(!q){showResult('fix32TypeResult','Írj be járműtípust.');return;}const found=liveRows().filter(v=>norm(v.type).includes(q));showResult('fix32TypeResult',found.length?found.slice(0,30).map(v=>`<div class="fix32ProviderLine"><b>${escape(v.provider)}</b> · ${escape(v.route||'NINCS ADAT')} · ${escape(v.plate||'NINCS ADAT')} · ${escape(v.type)}</div>`).join(''):'NINCS ADAT – a betöltött valódi realtime járműrekordok között nincs ilyen járműtípus. A statikus GTFS nem szolgál járműtípus-adatbázisként.');}
   function nearSearch(){const gps=coordinates();if(!gps){showResult('fix32NearResult','GPS: NINCS ADAT – előbb indítsd el a GPS-helymeghatározást.');return;}const raw=$('fix32NearRadius')?.value||'2000',radius=raw==='all'?Infinity:Number(raw);const rows=liveRows().filter(v=>Number.isFinite(v.lat)&&Number.isFinite(v.lon)).map(v=>({...v,dist:distance(gps,{lat:v.lat,lon:v.lon})})).filter(v=>v.dist<=radius).sort((a,b)=>a.dist-b.dist);showResult('fix32NearResult',rows.length?rows.slice(0,40).map(v=>`<div class="fix32ProviderLine"><b>${escape(v.provider)}</b> · ${escape(v.route||'NINCS ADAT')} · ${escape(v.plate||v.id||'NINCS ADAT')} · ${Math.round(v.dist)} m</div>`).join(''):'NINCS ADAT – a kiválasztott körzetben nincs igazolható, GPS-koordinátával rendelkező élő járműrekord.');}
   function parseCsvRows(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>String(x).trim()))rows.push(row);row=[];cell='';}else cell+=c;}if(cell!==''||row.length){row.push(cell);rows.push(row);}if(!rows.length)return[];const heads=rows.shift().map(x=>String(x).replace(/^\uFEFF/,'').trim());return rows.map(r=>Object.fromEntries(heads.map((h,i)=>[h,r[i]??''])));}
-  async function routeSearch(){const q=norm($('fix32RouteQuery')?.value);if(!q){showResult('fix32RouteResult','Írj be járatszámot vagy route_id-t.');return;}const out=[];for(const [key,label,p] of providerEntries()){try{let text=await window.__ATTILA_COMMON_API?.readText(key,'routes.txt');if(!text&&key==='BKV'&&window.gtfsRoutes instanceof Map){for(const [id,short] of window.gtfsRoutes){if(norm(id).includes(q)||norm(short).includes(q))out.push(`<div class="fix32ProviderLine"><b>${label}</b> · ${escape(short||'NINCS ADAT')} · route_id: ${escape(id)}</div>`);}continue;}if(!text)continue;const rows=parseCsvRows(text);for(const r of rows){const id=String(r.route_id||''),short=String(r.route_short_name||''),long=String(r.route_long_name||'');if([id,short,long].some(v=>norm(v).includes(q)))out.push(`<div class="fix32ProviderLine"><b>${label}</b> · ${escape(short||'NINCS ADAT')} · ${escape(long||'NINCS ADAT')} · route_id: ${escape(id)}</div>`);}}catch(e){out.push(`<div class="fix32ProviderLine">${label}: ROUTES.TXT HIBA · ${escape(e.message||e)}</div>`);}}showResult('fix32RouteResult',out.length?out.slice(0,50).join(''):'NINCS ADAT – a megadott járat nem található a betöltött szolgáltatók routes.txt állományában.');}
+  function routeVehiclePanel(item){
+    const v=item.raw||{},delayRaw=v.delaySeconds??v.nextStop?.arrivalDelay;
+    const delay=Number(delayRaw);
+    const delayText=delayRaw===null||delayRaw===undefined||delayRaw===""||!Number.isFinite(delay)?"NINCS ADAT":delay<0?"SIETÉS "+Math.abs(delay)+" mp":delay>0?"KÉSÉS +"+delay+" mp":"PONTOS 0 mp";
+    const speedRaw=v.speedKmh??v.speed??item.speed;
+    const speed=Number(speedRaw);
+    const low=v.lowFloor===true||String(v.lowFloor).toLowerCase()==="true"||String(v.lowFloor)==="1"?"IGEN":v.lowFloor===false||String(v.lowFloor).toLowerCase()==="false"||String(v.lowFloor)==="0"?"NEM":null;
+    const fields=[
+      ["JÁRAT",item.route||v.routeShortName||v.routeId],
+      ["LABEL",v.label],
+      ["FORDA",v.forda||v.fordaszam],
+      ["RENDSZÁM",v.licensePlate||v.plate],
+      ["FORGALMI",v.forgalmi],
+      ["MEGÁLLÓ",v.nearestStop?.name||v.nextStop?.name||v.stopName],
+      ["SEBESSÉG",Number.isFinite(speed)?speed.toFixed(1)+" km/h":null],
+      ["SAJÁT GPS",Number.isFinite(Number(v.gpsDistanceKm))?Number(v.gpsDistanceKm).toFixed(2)+" km":Number.isFinite(item.lat)&&Number.isFinite(item.lon)?item.lat.toFixed(6)+", "+item.lon.toFixed(6):null],
+      ["JÁRMŰ ID",v.vehicleId||v.id||item.id],
+      ["ELTÉRÉS",delayText],
+      ["JÁRMŰTÍPUS",v.vehicleType||v.type],
+      ["BLOKK AZONOSÍTÓ",v.blockId||v.block_id],
+      ["JÁRMŰ#",v.blockVehicleNumber||v.vehicleNumber||v.fleetNumber],
+      ["ALACSONYPADLÓS",low],
+      ["TRIP",v.tripId||v.trip?.gtfsId],
+      ["STOP ID",v.stopId||v.stop_id||v.nextStop?.gtfsId||v.nextStop?.stopId],
+      ["STOP SORREND",v.stopSequence||v.stop_sequence||v.nextStop?.stopSequence],
+      ["IRÁNY",v.directionId??v.direction??v.heading]
+    ];
+    return '<article class="vehicleCard" style="border-color:#4b91b3"><div class="vehicleTop"><div class="vehicleTitle">'+escape(item.provider)+' · '+escape(item.route||item.plate||item.id||"JÁRMŰ")+'</div><div class="sourceTag">AKTÍV REALTIME</div></div>'+fields.map(([k,val])=>'<div class="field"><b>'+escape(k)+'</b><span>'+escape(val===null||val===undefined||val===""?"NINCS ADAT":String(val))+'</span></div>').join("")+'</article>';
+  }
+  async function routeSearch(){
+    const q=norm($('fix32RouteQuery')?.value);
+    if(!q){showResult('fix32RouteResult','Írj be járatszámot vagy route_id-t.');return;}
+    const out=[];
+    for(const [key,label,p] of providerEntries()){
+      try{
+        let text=await window.__ATTILA_COMMON_API?.readText(key,'routes.txt');
+        if(!text&&key==='BKV'&&window.gtfsRoutes instanceof Map){
+          for(const [id,short] of window.gtfsRoutes)if(norm(id).includes(q)||norm(short).includes(q))out.push('<div class="fix32ProviderLine"><b>'+label+'</b> · '+escape(short||'NINCS ADAT')+' · route_id: '+escape(id)+'</div>');
+          continue;
+        }
+        if(!text)continue;
+        const rows=parseCsvRows(text);
+        for(const r of rows){
+          const id=String(r.route_id||''),short=String(r.route_short_name||''),long=String(r.route_long_name||'');
+          if([id,short,long].some(v=>norm(v).includes(q)))out.push('<div class="fix32ProviderLine"><b>'+label+'</b> · '+escape(short||'NINCS ADAT')+' · '+escape(long||'NINCS ADAT')+' · route_id: '+escape(id)+'</div>');
+        }
+      }catch(e){out.push('<div class="fix32ProviderLine">'+label+': ROUTES.TXT HIBA · '+escape(e.message||e)+'</div>');}
+    }
+    const active=liveRows().filter(v=>[v.route,v.raw?.routeShortName,v.raw?.routeId,v.raw?.trip?.domesticResTrainNumber,v.raw?.trip?.gtfsId].some(x=>norm(x).includes(q)));
+    const vehicleHtml=active.map(routeVehiclePanel).join('');
+    const summary='<div class="fix32ProviderLine"><b>AKTÍV JÁRMŰVEK A VONALON: '+active.length+'</b> · a jelenleg bejelentkezett, élő járműrekordokból.</div>';
+    const html=(out.length?out.slice(0,50).join(''):'<div class="fix32ProviderLine">NINCS ADAT – a járat nem található a betöltött routes.txt állományokban.</div>')+summary+(active.length?vehicleHtml:'<div class="fix32ProviderLine">NINCS AKTÍV JÁRMŰADAT – a jelenlegi élő feedek nem adtak vissza ehhez a járathoz aktív járművet.</div>');
+    showResult('fix32RouteResult',html);
+  }
   function nameSearch(){const q=norm($('fix32StopNameQuery')?.value);if(!q){showResult('fix32StopNameResult','Írj be megálló- vagy állomásnevet.');return;}const hits=[];for(const [key,label,p] of providerEntries())for(const st of p.stops||[])if(norm(st.name).includes(q))hits.push({key,label,st});showResult('fix32StopNameResult',hits.length?hits.slice(0,40).map(h=>hitButton(h.label,h.st)).join(''):'NINCS TALÁLAT a betöltött GTFS-megállók között.');}
   function plateSearch(){const q=norm($('fix32PlateQuery')?.value);if(!q){showResult('fix32PlateResult','Írj be rendszámot vagy járműazonosítót.');return;}const hits=liveRows().filter(v=>[v.plate,v.id,v.raw?.licensePlate,v.raw?.label].some(x=>norm(x).includes(q)));showResult('fix32PlateResult',hits.length?hits.slice(0,40).map(v=>`<div class="fix32ProviderLine"><b>${escape(v.provider)}</b> · ${escape(v.route||'NINCS ADAT')} · ${escape(v.plate||v.id)} · típus: ${escape(v.type||'NINCS ADAT')}</div>`).join(''):'NINCS ADAT – nincs ilyen azonosító a jelenleg betöltött élő járműrekordokban.');}
   function renderFix32Vehicle(item,provider='BKK / BKV'){
     const v=item||{};const delay=Number(v.delaySeconds);const delayText=Number.isFinite(delay)?(delay<0?'SIETÉS '+Math.abs(delay)+' mp':delay>0?'KÉSÉS +'+delay+' mp':'PONTOS 0 mp'):'NINCS ADAT';
     const low=v.lowFloor===true||String(v.lowFloor).toLowerCase()==='true'||String(v.lowFloor)==='1'?'IGEN':v.lowFloor===false||String(v.lowFloor).toLowerCase()==='false'||String(v.lowFloor)==='0'?'NEM':'NINCS ADAT';
-    const vals=[['JÁRAT',v.routeShortName||v.routeId||v.route],['LABEL',v.label],['MEGÁLLÓ',v.nearestStop?.name||v.stopName],['STOP ID',v.stopId||v.stop_id],['STOP SORREND',v.stopSequence||v.stop_sequence],['FORGALMI',v.forgalmi],['ALACSONYPADLÓS',low],['JÁRMŰTÍPUS',v.vehicleType||v.type],['ELTÉRÉS',delayText],['RENDSZÁM',v.licensePlate||v.plate],['SEBESSÉG',Number.isFinite(Number(v.speedKmh))?Number(v.speedKmh).toFixed(1)+' km/h':Number.isFinite(Number(v.speed))?Number(v.speed).toFixed(1)+' km/h':null],['SAJÁT GPS',Number.isFinite(Number(v.gpsDistanceKm))?Number(v.gpsDistanceKm).toFixed(2)+' km':null],['TRIP',v.tripId||v.trip?.gtfsId],['BLOKK AZONOSÍTÓ',v.blockId],['JÁRMŰ ID',v.vehicleId||v.id],['ADATFORRÁS',v.source||v.realtimeSource||provider],['ADATFRISSÍTÉS',v.lastUpdated?new Date(Number(v.lastUpdated)>1e12?Number(v.lastUpdated):Number(v.lastUpdated)*1000).toLocaleTimeString('hu-HU'):'NINCS ADAT'],['ADATÁLLAPOT','VALÓS JÁRMŰREKORD – megjelenített mezők a forrásból']];
+    const vals=[
+      ['JÁRAT',v.routeShortName||v.routeId||v.route],
+      ['LABEL',v.label],
+      ['FORDA',v.forda||v.fordaszam],
+      ['RENDSZÁM',v.licensePlate||v.plate],
+      ['FORGALMI',v.forgalmi],
+      ['MEGÁLLÓ',v.nearestStop?.name||v.nextStop?.name||v.stopName],
+      ['SEBESSÉG',Number.isFinite(Number(v.speedKmh))?Number(v.speedKmh).toFixed(1)+' km/h':Number.isFinite(Number(v.speed))?Number(v.speed).toFixed(1)+' km/h':null],
+      ['SAJÁT GPS',Number.isFinite(Number(v.gpsDistanceKm))?Number(v.gpsDistanceKm).toFixed(2)+' km':Number.isFinite(Number(v.lat))&&Number.isFinite(Number(v.lon))?Number(v.lat).toFixed(6)+', '+Number(v.lon).toFixed(6):null],
+      ['JÁRMŰ ID',v.vehicleId||v.id],
+      ['ELTÉRÉS',delayText],
+      ['JÁRMŰTÍPUS',v.vehicleType||v.type],
+      ['BLOKK AZONOSÍTÓ',v.blockId||v.block_id],
+      ['JÁRMŰ#',v.blockVehicleNumber||v.vehicleNumber||v.fleetNumber],
+      ['ALACSONYPADLÓS',low],
+      ['TRIP',v.tripId||v.trip?.gtfsId],
+      ['STOP ID',v.stopId||v.stop_id||v.nextStop?.gtfsId||v.nextStop?.stopId],
+      ['STOP SORREND',v.stopSequence||v.stop_sequence||v.nextStop?.stopSequence],
+      ['IRÁNY',v.directionId??v.direction??v.heading]
+    ];
     const box=$('fix32SelectedVehicle');if(box)box.innerHTML=vals.map(([k,val])=>`<div class="fix32VehicleField"><b>${escape(k)}</b><span>${escape(val===null||val===undefined||val===''?'NINCS ADAT':String(val))}</span></div>`).join('');
   }
   window.fix32ShowVehicle=renderFix32Vehicle;
@@ -10526,21 +10648,70 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #attilaCenterLauncher{position:fixed;right:12px;bottom:12px;z-index:2147483000;background:#090909;color:#ffe600;border:2px solid #ffe600;border-radius:12px;padding:12px 15px;font:900 14px/1.2 Consolas,monospace;box-shadow:0 0 18px #ffe60055;cursor:pointer}
 #attilaCenterOverlay[hidden]{display:none!important}#attilaCenterOverlay{position:fixed;inset:0;z-index:2147483001;background:#050505f5;color:#ffe600;overflow:auto;padding:clamp(8px,2vw,22px);font-family:Consolas,"Courier New",monospace}
 #acShell{max-width:1450px;margin:auto}#acHead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #ffe600;padding:12px;background:#0b0b00}#acHead h2{margin:0;color:#ffe600;font-size:clamp(19px,3vw,30px)}.acPanel{border:1px solid #8b7e00;background:#080800;padding:12px;margin-top:10px}.acPanel h3{margin:0 0 10px;color:#ffe600;font-size:17px}.acButton,.acSelect{font:700 14px Consolas,monospace;color:#ffe600;background:#111100;border:1px solid #ffe600;border-radius:5px;padding:10px;max-width:100%}.acButton{cursor:pointer}.acGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.acMetric{border:1px solid #555000;background:#111100;padding:10px;min-width:0}.acMetric small{display:block;color:#c6b800;font-size:12px}.acMetric strong{display:block;color:#ffe600;font-size:clamp(20px,4vw,34px);margin-top:5px;overflow-wrap:anywhere}.acStatus{color:#d8cf6a;font-size:12px;line-height:1.45;margin-top:8px}.acMatrixWrap{overflow:auto;border:1px solid #ffe600}.acMatrix{width:100%;min-width:520px;border-collapse:collapse;color:#ffe600;font-size:13px}.acMatrix th,.acMatrix td{padding:8px;border-bottom:1px solid #554d00;text-align:left;white-space:nowrap}.acMatrix th{background:#201f00;color:#fff58a}.acMatrix td{color:#ffe600;font-weight:800}.acMatrix td.acNA{color:#b4aa55;font-weight:500}.acStationFrame{width:100%;height:min(56vh,560px);border:1px solid #ffe600;background:#111;margin-top:10px}.acClose{background:#260000;color:#fff;border-color:#ff4b4b}.acRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#acNationalWeatherBoard{margin-top:12px;padding:12px;border:2px solid #d5bd00;border-radius:12px;background:linear-gradient(145deg,#101600,#07121c);color:#fff}
+.acWeatherBoardHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;color:#ffe45c;font:900 16px/1.35 Consolas,monospace}
+#acNationalWeatherTime{font-size:13px;color:#b9e8ff}
+.acNationalWeatherCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.acWeatherCard{min-width:0;min-height:126px;padding:12px;border:2px solid var(--wc);border-radius:12px;background:linear-gradient(150deg,var(--wb),#071018);box-shadow:0 0 12px color-mix(in srgb,var(--wc) 20%,transparent)}
+.acWeatherCard .acWeatherLabel{display:block;color:#f5f7fb;font:900 13px/1.3 Arial,sans-serif;letter-spacing:.25px;text-transform:uppercase}
+.acWeatherCard .acWeatherValue{display:block;margin-top:10px;color:var(--wc);font:900 clamp(24px,3vw,34px)/1.08 Arial,sans-serif;overflow-wrap:anywhere;text-shadow:0 1px 5px #000}
+.acWeatherCard .acWeatherPlace{display:block;margin-top:8px;color:#e5edf6;font:700 14px/1.3 Arial,sans-serif;overflow-wrap:anywhere}
+.acWeatherLoading{padding:18px;border:1px dashed #ffe45c;border-radius:10px;color:#ffe45c;font-weight:800}
+@media(max-width:900px){.acNationalWeatherCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.acNationalWeatherCards{grid-template-columns:repeat(2,minmax(0,1fr))}.acWeatherCard{min-height:116px;padding:10px}.acWeatherCard .acWeatherLabel{font-size:12px}.acWeatherCard .acWeatherValue{font-size:25px}.acWeatherCard .acWeatherPlace{font-size:13px}}
+#acWeatherDetailHost #attilaWeatherPanel{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;display:block;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin-top:10px;z-index:auto!important;box-shadow:none!important;border-radius:10px!important}
+#acWeatherDetailHost #attilaWeatherPanel[hidden]{display:none!important}
+#acWeatherDetailHost .attila-weather-content{min-width:0}
+#acWeatherDetailHost .attila-weather-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+#acWeatherDetailHost .attila-weather-tile strong{font-size:clamp(20px,4vw,28px)}
+@media(max-width:700px){#acWeatherDetailHost #attilaWeatherPanel{padding:12px!important}#acWeatherDetailHost .attila-weather-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 @media(max-width:700px){#attilaCenterLauncher{right:8px;bottom:8px;padding:10px;font-size:12px}.acGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.acPanel{padding:9px}#attilaCenterOverlay{padding:6px}}
 </style>
 <button id="attilaCenterLauncher" type="button" aria-controls="attilaCenterOverlay">🌦 ATTILA KÖZPONT</button>
 <section id="attilaCenterOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="acTitle">
  <div id="acShell">
   <header id="acHead"><h2 id="acTitle">ATTILA KÖZPONT · KÖZÖS HTML</h2><button class="acButton acClose" id="acClose" type="button">✕ BEZÁRÁS</button></header>
+  <section class="acPanel" id="acReferencePanel">
+   <h3>🗺 TÉRKÉPMENÜ · GYORS ELÉRÉS · KERESŐK · GPS · ÉV NAPJAI</h3>
+   <div id="acReferenceGrid">
+    <div id="acReferenceLeft">
+     <section class="acPanel acMapPanel" id="acReferenceMapPanel">
+      <div class="acMapHead"><strong>🗺 TÉRKÉPMENÜ</strong><button class="acButton" id="acMapFullscreen" type="button">⛶ TELJES KÉPERNYŐ</button></div>
+      <div id="acReferenceMapHost"></div>
+      <div class="acStatus">A térkép az alkalmazás meglévő, élő térképét használja. A térképrétegek és járműjelölők nem készülnek másolatból.</div>
+     </section>
+     <div id="acReferenceQuickHost"></div>
+     <div id="acReferenceProviderHost"></div>
+     <div id="acReferenceSearchHost"></div>
+     <div id="acReferenceStopIdHost"></div>
+     <div id="acReferenceVehicleHost"></div>
+     <div id="acReferenceVolanHost"></div>
+     <div id="acReferenceMavHost"></div>
+     <div id="acReferenceNearestHost"></div>
+    </div>
+    <div id="acReferenceRight">
+     <div id="acReferenceGpsHost"></div>
+     <div id="acReferenceCalendarHost"></div>
+    </div>
+   </div>
+   <div class="acStatus">A keresők a már betöltött, ellenőrizhető GTFS- és valós idejű adatokat használják. Hiányzó adat: NINCS ADAT.</div>
+  </section>
   <section class="acPanel"><h3>🌡 HELYI IDŐJÁRÁS · GPS</h3>
    <div class="acRow"><button class="acButton" id="acGps" type="button">HELYZET MEGHATÁROZÁSA / FRISSÍTÉS</button><span class="acStatus" id="acWeatherUpdated">Mérés: NINCS ADAT</span></div>
    <div class="acGrid" style="margin-top:10px"><div class="acMetric"><small>JELENLEGI HŐMÉRSÉKLET</small><strong id="acTemp">NINCS ADAT</strong></div><div class="acMetric"><small>HŐÉRZET</small><strong id="acFeels">NINCS ADAT</strong></div><div class="acMetric"><small>SZÉL</small><strong id="acWind">NINCS ADAT</strong></div><div class="acMetric"><small>GPS HELY</small><strong id="acPlace" style="font-size:15px">NINCS ADAT</strong></div><div class="acMetric"><small>GPS KOORDINÁTA</small><strong id="acCoords" style="font-size:15px">NINCS ADAT</strong></div><div class="acMetric"><small>ADATFORRÁS</small><strong style="font-size:15px">Open-Meteo</strong></div></div>
    <div class="acStatus">A helyi hőmérséklet Open-Meteo modelladata. A frissítési kísérlet 10 percenként történik, amíg az oldal nyitva van. GPS csak engedéllyel, HTTPS-en működik.</div>
+   <div class="acRow" style="margin-top:10px"><button class="acButton" id="acDetailedWeatherOpen" type="button">🌦 RÉSZLETES IDŐJÁRÁS · HELYI + ORSZÁGOS MIN/MAX</button></div>
+   <div id="acWeatherDetailHost" aria-live="polite"></div>
   </section>
   <section class="acPanel"><h3>🇭🇺 MAGYARORSZÁG · MÉRT ÁLLOMÁSOK / MINIMUM–MAXIMUM</h3>
    <div class="acStatus">Az alábbi külső állomáslistán a mérőhelyek tényleges mért értékei láthatók. A forrásoldal saját frissítési ideje érvényes; a HTML nem számol ki és nem talál ki országos szélsőértéket.</div>
    <div class="acRow" style="margin-top:8px"><a class="acButton" href="https://metora.hu/mert-adatok/" target="_blank" rel="noopener noreferrer">MÉRT ADATOK MEGNYITÁSA ↗</a><a class="acButton" href="https://www.met.hu/idojaras/aktualis_idojaras/csapadek/" target="_blank" rel="noopener noreferrer">HUNGAROMET TÉRKÉPEK ↗</a></div>
-   <iframe id="acStationFrame" class="acStationFrame" title="Metora magyarországi meteorológiai állomások mért adatai" src="https://metora.hu/mert-adatok/" loading="lazy" referrerpolicy="no-referrer"></iframe>
+   <div id="acNationalWeatherBoard" class="acNationalWeatherBoard" aria-live="polite">
+     <div class="acWeatherBoardHead"><strong>🇭🇺 ORSZÁGOS IDŐJÁRÁS · VALÓDI MÉRÉSEK</strong><span id="acNationalWeatherTime">ADATOK BETÖLTÉSE…</span></div>
+     <div id="acNationalWeatherCards" class="acNationalWeatherCards"><div class="acWeatherLoading">HungaroMet mérőállomási adatok lekérése…</div></div>
+     <div id="acNationalWeatherStatus" class="acStatus">Forrás: Metora / HungaroMet · automatikus frissítés 10 percenként.</div>
+    </div>
   </section>
   <section class="acPanel"><h3>🟨 24 MEGÁLLÓ · SÁRGA MÁTRIX INDULÁSI KIJELZŐ</h3>
    <div class="acRow"><label for="acStopSelect">MEGÁLLÓ</label><select class="acSelect" id="acStopSelect"></select><button class="acButton" id="acLoadGtfsMatrix" type="button">GTFS INDULÁSOK BETÖLTÉSE</button><button class="acButton" id="acOpenSchedule" type="button">VALÓDI MENETREND MEGNYITÁSA ↗</button></div>
@@ -10557,6 +10728,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const stops=window.__ATTILA_MATRIX_STOPS=[{"url": "https://realtimenext.hu/embed/bkv/stops/F00680/schedule", "name": "Vörösvári út és Bécsi út sarok", "direction": "Kifelé"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00680/schedule", "name": "Vörösvári út és Bécsi út sarok", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/F00457/schedule", "name": "BM – Nád utca", "direction": "243-as busz"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00457/schedule", "name": "BM – Nád utca", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS008940/schedule", "name": "BM – Csobánka tér (HÉV-állomás)", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00438/schedule", "name": "BM – Gulácsy Lajos utca", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS008438/schedule", "name": "Szentendre, Egyetem", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS008436/schedule", "name": "Szentendre, Papírgyár", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00667/schedule", "name": "Aquincum", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS008434/schedule", "name": "Pomáz (HÉV-állomás)", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS009170/schedule", "name": "Pomáz, Dózsa György utca", "direction": "Menetrend"}, {"url": "https://realtimenext.hu/embed/bkv/stops/005510033/schedule", "name": "Nyugati pályaudvar", "direction": "MÁV-vonatok · minden irányban"}, {"url": "https://realtimenext.hu/embed/bkv/stops/123833/schedule", "name": "Bécsi út (Bojtár utca) – CNG-kút", "direction": "Megálló / helyszín"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00520/schedule", "name": "Bécsi út (Bojtár utca)", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/009630/schedule", "name": "Budakalász, Auchan áruház", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/040591/schedule", "name": "FESTO (Óbuda, Csillaghegyi út)", "direction": "Menetrend"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF01830/schedule", "name": "Kőbánya, Kocka utca", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00584/schedule", "name": "Óbuda, Rendelőintézet (SZTK)", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00621/schedule", "name": "Szentlélek tér", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00137/schedule", "name": "Kolosy tér", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CS007976/schedule", "name": "Hűvösvölgy", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF01841/schedule", "name": "Kőbánya, Újhegyi sétány", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/CSF00611/schedule", "name": "Flórián tér", "direction": "Minden irányba"}, {"url": "https://realtimenext.hu/embed/bkv/stops/09142223/schedule", "name": "Szentendre, HÉV-állomás", "direction": "Menetrend"}];
  const $=id=>document.getElementById(id);
  const overlay=$('attilaCenterOverlay');
+ const detailPanel=$('attilaWeatherPanel'),detailHost=$('acWeatherDetailHost');
+ if(detailPanel&&detailHost)detailHost.appendChild(detailPanel);
+ $('acDetailedWeatherOpen')?.addEventListener('click',()=>{const t=$('attilaWeatherToggle');if(t)t.click();});
  $('attilaCenterLauncher').addEventListener('click',()=>{overlay.hidden=false;document.body.style.overflow='hidden'});
  $('acClose').addEventListener('click',()=>{overlay.hidden=true;document.body.style.overflow=''});
  overlay.addEventListener('click',e=>{if(e.target===overlay){overlay.hidden=true;document.body.style.overflow=''}});
@@ -10570,11 +10744,130 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  $('acGps').addEventListener('click',()=>{if(!navigator.geolocation){$('acPlace').textContent='GPS NEM TÁMOGATOTT';return}$('acPlace').textContent='Helymeghatározás…';navigator.geolocation.getCurrentPosition(p=>{coords={latitude:p.coords.latitude,longitude:p.coords.longitude};$('acPlace').textContent='Saját GPS-hely';$('acCoords').textContent=coords.latitude.toFixed(5)+', '+coords.longitude.toFixed(5);startRefresh()},e=>{$('acPlace').textContent='NINCS ADAT';$('acWeatherUpdated').textContent='GPS hiba: '+e.message+' · Engedélyezd a helymeghatározást, és HTTPS-en nyisd meg.'},{enableHighAccuracy:true,timeout:20000,maximumAge:300000})});
  // Automatikus hely- és időjárás-frissítési kísérlet az ATTILA KÖZPONT megnyitásakor; a GPS engedélyezését a böngésző kezeli.
  document.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>{try{$('acGps')?.click();}catch(e){}},900);});
- // A mért magyarországi állomáslista külső forrás; újratöltési kísérlet 10 percenként, a forrás saját frissítési rendjétől függően.
- const stationTimer=setInterval(()=>{const f=$('acStationFrame');if(f&&f.isConnected){try{f.src=f.src;}catch(e){}}},600000);
+ // Saját színes országos kártyák: a Metora oldal HungaroMet állomásméréseinek összesítőjéből.
+ const weatherCards=[['Legmelegebb most','hot'],['Leghidegebb most','cold'],['Országos átlag','average'],['Legerősebb széllökés','wind'],['Most esik','rain'],['24 órás csapadék','rain24'],['Tegnapi csúcs','yesterdayHigh'],['Tegnapi minimum','yesterdayLow'],['Hótakaró','snow'],['Vízhőmérséklet','water'],['Talaj 5 cm-en','soil'],['Átlagos páratartalom','humidity'],['Háttérsugárzás','radiation']];
+ const weatherColors={hot:['#ff5b45','#39110d'],cold:['#65c8ff','#08263d'],average:['#6dff9c','#10351f'],wind:['#ffc15a','#3b260b'],rain:['#55d8ff','#092d40'],rain24:['#49bfff','#09283a'],yesterdayHigh:['#ffad55','#3a210b'],yesterdayLow:['#91aaff','#141f42'],snow:['#e8f4ff','#263b52'],water:['#58e1d0','#0b3935'],soil:['#d4ad75','#382513'],humidity:['#8bd7ff','#112c42'],radiation:['#d7a1ff','#30143c']};
+ function escapeWeatherHtml(value){return String(value??'NINCS ADAT').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function extractWeatherValue(text,label){
+  const at=text.toLocaleLowerCase('hu-HU').indexOf(label.toLocaleLowerCase('hu-HU'));if(at<0)return null;
+  let end=text.length;for(const other of weatherCards.map(x=>x[0]).concat(['Mérési idő:'])){if(other===label)continue;const p=text.toLocaleLowerCase('hu-HU').indexOf(other.toLocaleLowerCase('hu-HU'),at+label.length);if(p>=0&&p<end)end=p;}
+  return text.slice(at+label.length,end).replace(/^[:\s]+/,'').trim();
+ }
+ function splitWeatherChunk(raw){
+  if(!raw)return{value:'NINCS ADAT',place:'A forrás nem közölt értéket'};
+  const s=raw.replace(/\s+/g,' ').trim();if(/^sehol/i.test(s))return{value:'SEHOL',place:'Jelenleg nincs csapadékot jelző állomás'};
+  const m=s.match(/^([−-]?\d+(?:[,.]\d+)?\s*(?:°|km\/h|mm|cm|nSv\/h|%)(?:\s*\([^)]*\))?)(.*)$/i);
+  if(m)return{value:m[1].trim(),place:m[2].replace(/^\s*[·,:-]+\s*/,'').trim()||'Országos összesítés'};
+  return{value:s.slice(0,65),place:s.length>65?s.slice(65):'HungaroMet mérőállomási összesítés'};
+ }
+ async function loadNationalWeather(){
+  const cards=$('acNationalWeatherCards'),status=$('acNationalWeatherStatus'),stamp=$('acNationalWeatherTime');if(!cards)return;
+  try{
+   const response=await fetch('/api/metora-weather?ts='+Date.now(),{cache:'no-store'}),data=await response.json();
+   if(!response.ok||!data.ok||!data.text)throw new Error(data.message||data.error||('HTTP '+response.status));
+   cards.innerHTML=weatherCards.map(([label,key])=>{const parsed=splitWeatherChunk(extractWeatherValue(data.text,label)),colors=weatherColors[key];return '<article class="acWeatherCard" style="--wc:'+colors[0]+';--wb:'+colors[1]+'"><span class="acWeatherLabel">'+label+'</span><strong class="acWeatherValue">'+escapeWeatherHtml(parsed.value)+'</strong><span class="acWeatherPlace">'+escapeWeatherHtml(parsed.place)+'</span></article>';}).join('');
+   const time=(data.text.match(/Mérési idő:\s*([^·]+)/i)||[])[1],stations=(data.text.match(/(\d+) automata állomás/i)||[])[1];
+   stamp.textContent='MÉRÉS: '+(time?time.trim():'FORRÁS SZERINTI IDŐPONT')+(stations?' · '+stations+' ÁLLOMÁS':'');
+   status.textContent='Valódi HungaroMet automata állomásmérések · Forrás: Metora / Meteorológiai Adattár · lekérés: '+new Date(data.fetchedAt).toLocaleTimeString('hu-HU')+' · automatikus frissítés 10 percenként.';
+  }catch(error){cards.innerHTML='<div class="acWeatherLoading">NINCS ADAT – az országos mérési összesítő most nem érhető el. Nem jelenítünk meg kitalált értékeket.</div>';status.textContent='Adatkapcsolati hiba: '+String(error.message||error)+' · próbáld később.';stamp.textContent='FRISSÍTÉS SIKERTELEN';}
+ }
+ loadNationalWeather();
+ const stationTimer=setInterval(loadNationalWeather,600000);
  window.addEventListener('pagehide',()=>{if(timer)clearInterval(timer);clearInterval(stationTimer)});
 })();
 </script>
+
+<style id="attila-center-reference-panels-css">
+#acReferenceGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:10px;align-items:start}
+#acReferenceGrid>*{min-width:0}
+#acReferenceLeft,#acReferenceRight{min-width:0;display:flex;flex-direction:column;gap:9px}
+#acReferencePanel .panel,#acReferencePanel .fix35Panel,#acReferencePanel .fix32Panel,#acReferencePanel #attilaCalendarPanel{width:100%!important;max-width:100%!important;min-width:0!important;float:none!important;position:relative!important;clear:both!important;margin:0!important}
+#acReferencePanel .fix32SearchGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#acReferencePanel .fix32SearchBox{min-width:0}
+#acReferencePanel #fix35QuickNav{position:relative!important;top:auto!important;display:flex!important;flex-wrap:wrap!important}
+#acReferencePanel #map{position:relative!important;inset:auto!important;display:block!important;width:100%!important;height:360px!important;min-height:260px!important;border:1px solid #8b7e00;border-radius:7px;z-index:1}
+#acReferenceMapHost{width:100%;min-height:260px;overflow:hidden}
+#acReferenceMapPanel{padding:9px}
+#acReferenceMapPanel .acMapHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#ffe600}
+#acReferenceMapPanel #attilaMapRestorePanel{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;max-width:100%!important;width:100%!important;max-height:220px!important;overflow:auto!important;z-index:5!important;margin:8px 0!important}
+#acReferenceMapPanel #attilaMobileMenuRestore{position:relative!important;inset:auto!important;display:inline-block!important;margin:5px 0!important}
+#acReferencePanel .fix35GpsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#acReferencePanel #attilaCalendarPanel{display:block!important}
+#acReferencePanel input,#acReferencePanel select{max-width:100%;min-width:0}
+#acReferencePanel .fix32SearchResult,#acReferencePanel .fix35SearchResults{overflow-wrap:anywhere}
+#acReferencePanel .fix33LedBoard{max-width:100%;overflow:auto}
+#acReferencePanel .fix32ProviderLists{min-width:0}
+#acReferencePanel .fix32ProviderLists>div{min-width:0}
+#acReferencePanel .fix35ProviderBlock{min-width:0}
+#acReferencePanel #fix32VehicleFocusPanel{max-height:720px;overflow:auto}
+#acReferencePanel #acReferenceMapFullscreenState{font-size:11px;color:#b8d7c6}
+#acReferenceMapPanel:fullscreen{background:#050505;padding:12px}
+#acReferenceMapPanel:fullscreen #map{height:calc(100vh - 100px)!important;width:100%!important}
+@media(max-width:850px){#acReferenceGrid{grid-template-columns:1fr}#acReferencePanel .fix32SearchGrid{grid-template-columns:1fr}#acReferencePanel #map{height:42vh!important;min-height:250px!important}#acReferencePanel .fix35GpsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){#acReferencePanel .fix35GpsGrid{grid-template-columns:1fr}#acReferenceMapPanel .acMapHead{align-items:stretch}#acReferenceMapPanel .acMapHead>*{width:100%}}
+</style>
+<script id="attila-center-reference-panels-js">
+(()=> {
+ const $=id=>document.getElementById(id);
+ const moved=[];
+ let mounted=false;
+ const layout=[
+  ["map","acReferenceMapHost"],["attilaMapRestorePanel","acReferenceMapHost"],["attilaMobileMenuRestore","acReferenceMapHost"],
+  ["fix35QuickNav","acReferenceQuickHost"],["fix35ProviderSearch","acReferenceProviderHost"],
+  ["fix32SixSearchPanel","acReferenceSearchHost"],["fix32StopIdOnlyPanel","acReferenceStopIdHost"],
+  ["fix32VehicleFocusPanel","acReferenceVehicleHost"],["fix33VolanMatrixPanel","acReferenceVolanHost"],
+  ["fix34MavMatrixPanel","acReferenceMavHost"],["userNearestStopsPanel","acReferenceNearestHost"],
+  ["fix35GpsPanel","acReferenceGpsHost"],["attilaCalendarPanel","acReferenceCalendarHost"]
+ ];
+ function mount(){
+  if(mounted)return;
+  for(const [id,hostId] of layout){
+   const node=$(id),host=$(hostId);
+   if(!node||!host||node.dataset.acReferenceMounted==="1")continue;
+   const placeholder=document.createComment("ATTILA CENTER RETURN "+id);
+   node.parentNode?.insertBefore(placeholder,node);
+   moved.push({node,placeholder});
+   host.appendChild(node);
+   node.dataset.acReferenceMounted="1";
+  }
+  mounted=true;
+  const map=$("map");
+  if(map){
+   requestAnimationFrame(()=>{try{window.dispatchEvent(new Event("resize"));if(window.__ATTILA_LEAFLET_MAP__?.invalidateSize)window.__ATTILA_LEAFLET_MAP__.invalidateSize(true);}catch(e){}});
+  }
+  const menu=$("attilaMapRestorePanel");
+  if(menu&&!$("acMapMenuToggle")){
+   const btn=document.createElement("button");btn.id="acMapMenuToggle";btn.type="button";btn.className="acButton";btn.textContent="☰ TÉRKÉPMENÜ MEGNYITÁSA / ELREJTÉSE";
+   btn.addEventListener("click",()=>{const m=$("attilaMapRestorePanel");if(m)m.style.display=(m.style.display==="none"||getComputedStyle(m).display==="none")?"block":"none";});
+   $("acReferenceMapPanel")?.querySelector(".acMapHead")?.appendChild(btn);
+  }
+  const fs=$("acMapFullscreen");
+  if(fs&&!fs.dataset.bound){fs.dataset.bound="1";fs.addEventListener("click",async()=>{
+   const panel=$("acReferenceMapPanel");
+   try{if(!document.fullscreenElement){await panel?.requestFullscreen?.();}else{await document.exitFullscreen?.();}}
+   catch(e){const map=$("map");if(map){map.style.height="calc(100vh - 24px)";map.style.position="relative";}}
+   setTimeout(()=>{try{window.dispatchEvent(new Event("resize"));}catch(e){}},250);
+  });}
+ }
+ function restore(){
+  if(!mounted)return;
+  for(const item of moved.slice().reverse()){
+   if(item.placeholder?.parentNode){item.placeholder.parentNode.insertBefore(item.node,item.placeholder);item.placeholder.remove();}
+   if(item.node?.dataset)item.node.dataset.acReferenceMounted="0";
+  }
+  moved.length=0;mounted=false;
+  const map=$("map");
+  if(map){map.style.removeProperty("height");map.style.removeProperty("position");try{window.dispatchEvent(new Event("resize"));}catch(e){}}
+ }
+ const launcher=$("attilaCenterLauncher"),close=$("acClose"),overlay=$("attilaCenterOverlay");
+ launcher?.addEventListener("click",()=>{mount();setTimeout(()=>{try{window.dispatchEvent(new Event("resize"));}catch(e){}},150);});
+ close?.addEventListener("click",restore);
+ overlay?.addEventListener("click",e=>{if(e.target===overlay)restore();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay&&!overlay.hidden)restore();});
+ window.addEventListener("pagehide",restore);
+})();
+</script>
+
 <!-- /ATTILA KÖZPONT KIEGÉSZÍTÉS -->
 
 <script id="attila-turmix-matrix-gtfs-addon">
@@ -10632,24 +10925,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     ].join('');
     weather.insertAdjacentElement('afterend',panel);
     const fields=[
-      ['FORGALMI SZÁM',v=>v.forgalmi],
-      ['ALACSONYPADLÓS',v=>v.lowFloor===true?'IGEN':v.lowFloor===false?'NEM':null],
-      ['JÁRMŰTÍPUS',v=>v.vehicleType],
-      ['SIETÉS – KÉSÉS',v=>typeof delayHTML==='function'?delayHTML(v.delaySeconds):'NINCS ADAT',true],
       ['JÁRAT',v=>typeof routeDisplay==='function'?routeDisplay(v):v.routeShortName||v.routeId],
       ['LABEL',v=>v.label],
+      ['FORDA',v=>typeof fordDisplay==='function'?fordDisplay(v):null],
+      ['RENDSZÁM',v=>v.licensePlate],
+      ['FORGALMI',v=>v.forgalmi],
       ['MEGÁLLÓ',v=>typeof stopDisplay==='function'?stopDisplay(v):v.stopName],
+      ['SEBESSÉG',v=>typeof speedText==='function'?speedText(v.speedKmh):null],
+      ['SAJÁT GPS',v=>typeof kmText==='function'?kmText(v.gpsDistanceKm):null],
+      ['JÁRMŰ ID',v=>v.vehicleId],
+      ['ELTÉRÉS',v=>typeof delayHTML==='function'?delayHTML(v.delaySeconds):'NINCS ADAT',true],
+      ['JÁRMŰTÍPUS',v=>v.vehicleType],
+      ['BLOKK AZONOSÍTÓ',v=>v.blockId],
+      ['JÁRMŰ#',v=>v.blockVehicleNumber],
+      ['ALACSONYPADLÓS',v=>v.lowFloor===true?'IGEN':v.lowFloor===false?'NEM':null],
+      ['TRIP',v=>v.tripId],
       ['STOP ID',v=>v.stopId],
       ['STOP SORREND',v=>v.stopSequence],
-      ['RENDSZÁM',v=>v.licensePlate],
-      ['SEBESSÉG',v=>typeof speedText==='function'?speedText(v.speedKmh):null],
-      ['SAJÁT GPS-TÁVOLSÁG',v=>typeof kmText==='function'?kmText(v.gpsDistanceKm):null],
-      ['TRIP',v=>v.tripId],
-      ['BLOKK AZONOSÍTÓ',v=>v.blockId],
-      ['FORDA',v=>typeof fordDisplay==='function'?fordDisplay(v):null],
-      ['JÁRMŰ#',v=>v.blockVehicleNumber],
-      ['JÁRMŰ ID',v=>v.vehicleId],
-      ['GPS KOORDINÁTA',v=>Number.isFinite(v.lat)&&Number.isFinite(v.lon)?v.lat.toFixed(6)+', '+v.lon.toFixed(6):null]
+      ['IRÁNY',v=>v.directionId??v.direction??v.heading]
     ];
     function getVehicles(){try{return Array.isArray(vehicleData)?vehicleData:[];}catch(e){return[];}}
     function describe(v,i){return [v.routeShortName||v.routeId||'JÁRAT NINCS ADAT',v.licensePlate||v.vehicleId||v.label||('JÁRMŰ '+(i+1))].join(' · ');}
@@ -10686,5 +10979,70 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 <script src="/attila-usage-meter.js" defer></script>
+
+<style id="attila-preview-no-keys-css">
+/* Csak a külön előnézeti ágon: kulcs nélküli kezelőfelület-teszt. */
+body.attila-layout-preview #apiKey,
+body.attila-layout-preview #saveKey,
+body.attila-layout-preview #feedTest{display:none!important}
+body.attila-layout-preview #attilaPreviewNotice{display:block}
+</style>
+
+<script id="attila-layout-preview-mode">
+(()=> {
+ if(location.hostname.includes("vercel.app")){
+  document.body.classList.add("attila-layout-preview");
+  const note=document.createElement("div");
+  note.id="attilaPreviewNotice";
+  note.style.cssText="display:none;margin:8px 12px;padding:10px 12px;border:1px solid #d6bd31;border-radius:8px;background:#201e08;color:#ffe66b;font:13px/1.5 monospace";
+  note.textContent="ELŐNÉZETI TESZTMÓD · API-kulcsok nélkül is megnyitható a teljes kezelőfelület. Az élő BKK/FUTÁR-adatok és a felhőfeltöltés ebben a módban nem működnek; hiányzó adatok: NINCS ADAT.";
+  document.body.insertBefore(note,document.body.firstChild);
+ }
+})();
+</script>
+
+
+<!-- FIX-TESTMODE: panel- és kezelőfelület-próba GTFS/API-kulcs nélkül; valódi adatot nem szimulál -->
+<style id="attila-testmode-style">
+#attilaTestModeBanner{position:sticky;top:0;z-index:999999;background:#392d05;color:#fff0a6;border:2px solid #e8c84b;border-radius:10px;padding:10px 12px;margin:8px;font:700 13px/1.45 Arial,sans-serif;box-shadow:0 3px 14px #0008}
+#attilaTestModeBanner b{color:#fff}
+#attilaTestModeBanner button{margin-left:8px;background:#ffe477;color:#211900;border:1px solid #fff0a6;border-radius:7px;padding:7px 10px;font-weight:900}
+.attilaTestmodeNote{padding:9px;margin:7px 0;border:1px dashed #d8b94c;border-radius:8px;background:#211b08;color:#ffedac;font-size:12px;line-height:1.45}
+</style>
+<script id="attila-testmode-no-gtfs">
+(function(){
+ 'use strict';
+ const enabled=new URLSearchParams(location.search).get('teszt')==='1';
+ if(!enabled)return;
+ document.documentElement.classList.add('attila-testmode');
+ function init(){
+  document.body.classList.add('attila-testmode');
+  if(document.getElementById('attilaTestModeBanner'))return;
+  const b=document.createElement('div');
+  b.id='attilaTestModeBanner';
+  const title=document.createElement('b');
+  title.textContent='TESZTÜZEM – KEZELŐFELÜLET-ELLENŐRZÉS';
+  const info=document.createElement('span');
+  info.textContent='A keresők és a GTFS-feltöltés használható marad. Csak a ténylegesen betöltött GTFS- és élő adatok jelennek meg; hiányzó adatnál NINCS ADAT. A tesztüzem nem kér API-kulcsot.';
+  const close=document.createElement('button');
+  close.type='button';
+  close.id='attilaTestModeExit';
+  close.textContent='TESZTMÓD BEZÁRÁSA';
+  close.addEventListener('click',function(){
+   const u=new URL(location.href);
+   u.searchParams.delete('teszt');
+   location.href=u.toString();
+  });
+  b.appendChild(title);
+  b.appendChild(document.createElement('br'));
+  b.appendChild(info);
+  b.appendChild(close);
+  document.body.insertBefore(b,document.body.firstChild);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+ else init();
+})();
+</script>
+
 </body>
 </html>
