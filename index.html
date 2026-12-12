@@ -473,6 +473,43 @@ select:focus{
 }
 @media(max-width:900px){#attilaCalendarPanel{order:-1}#attilaUniversalBack{left:10px;bottom:10px;font-size:13px;padding:10px 14px}}
 
+
+/* VOLÁN / MÁV – nagybetűs, színes járműkártyák az országos időjárási panel vizuális stílusában */
+#regionalRealtimeCards .regionalVehicleCard,
+#attiMavVehicleCards .attiMavVehicleCard{
+  background:linear-gradient(145deg,rgba(8,20,30,.98),rgba(4,12,19,.98));
+  color:#f3f8ff!important;border-radius:15px;padding:13px 14px;
+  box-shadow:0 5px 18px rgba(0,0,0,.32),inset 0 0 18px rgba(255,255,255,.025);
+  min-width:0;overflow-wrap:anywhere;
+}
+#regionalRealtimeCards .regionalVehicleCard .vehicleTitle,
+#attiMavVehicleCards .attiMavVehicleCard .vehicleTitle{
+  color:var(--regional-accent,#d5b5ff);font-size:clamp(17px,2vw,22px);font-weight:950;line-height:1.25;
+}
+#regionalRealtimeCards .regionalVehicleCard .field,
+#attiMavVehicleCards .attiMavVehicleCard .field{
+  display:grid;grid-template-columns:minmax(105px,40%) minmax(0,1fr);gap:8px;
+  padding:7px 8px;margin-top:5px;border:1px solid rgba(135,170,195,.24);
+  border-radius:8px;background:rgba(12,29,42,.78);font-size:14px;line-height:1.3;
+}
+#regionalRealtimeCards .regionalVehicleCard .field b,
+#attiMavVehicleCards .attiMavVehicleCard .field b{
+  color:#a9c5dc;font-size:12px;font-weight:900;letter-spacing:.35px;
+}
+#regionalRealtimeCards .regionalVehicleCard .field span,
+#attiMavVehicleCards .attiMavVehicleCard .field span{
+  color:#fff;font-size:15px;font-weight:850;overflow-wrap:anywhere;
+}
+#regionalRealtimeCards .regionalVolanCard{--regional-accent:#ffbd59!important;}
+#regionalRealtimeCards .regionalMavCard{--regional-accent:#d5b5ff!important;}
+#attiMavVehicleCards .attiMavVehicleCard{--regional-accent:#d5b5ff;border:2px solid #a879d8!important;border-left:6px solid #b98be8!important;}
+@media(max-width:600px){
+  #regionalRealtimeCards .regionalVehicleCard .field,
+  #attiMavVehicleCards .attiMavVehicleCard .field{grid-template-columns:minmax(92px,38%) minmax(0,1fr);padding:8px 7px;}
+  #regionalRealtimeCards .regionalVehicleCard .field span,
+  #attiMavVehicleCards .attiMavVehicleCard .field span{font-size:14px;}
+}
+
 </style>
 
 <style>
@@ -6551,22 +6588,40 @@ function renderRegionalRealtime(){
   }
   if(cards){
     if(!rows.length){
-      cards.innerHTML='<div class="small" style="grid-column:1/-1;padding:10px;border:1px solid #705c27;border-radius:9px">NINCS ADAT. A menetrendi GTFS önmagában nem bizonyít élő járműpozíciót; ellenőrizd a regionális forrás állapotát és a NAPLÓ üzeneteit.</div>';
+      cards.innerHTML='<div class="small" style="grid-column:1/-1;padding:14px;border:1px solid #705c27;border-radius:12px">NINCS ADAT. A menetrendi GTFS önmagában nem bizonyít élő járműpozíciót; ellenőrizd a regionális forrás állapotát és a NAPLÓ üzeneteit.</div>';
     }else{
       cards.innerHTML=rows.map((r,i)=>{
         const lat=Number(r.lat),lon=Number(r.lon);
-        const hasGps=Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;
+        const hasGps=r.lat!==null&&r.lat!==undefined&&r.lon!==null&&r.lon!==undefined&&r.lat!==""&&r.lon!==""&&Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;
         const provider=String(r.provider||"ISMERETLEN");
-        const border=provider==="VOLÁN"?"#ff8a24":provider==="MÁV-HÉV"?"#33b879":"#a87955";
+        const isVolan=provider==="VOLÁN";
+        const border=isVolan?"#ff9b35":provider==="MÁV-HÉV"?"#42d39b":"#b58a67";
+        const accent=isVolan?"#ffbd59":provider==="MÁV-HÉV"?"#67e7b5":"#d6a77e";
         const name=r.plate||r.label||r.vehicleId||r.route||("Jármű "+(i+1));
-        const fields=[['SZOLGÁLTATÓ',provider],['JÁRAT',r.route],['JÁRMŰ / CÍMKE',r.plate||r.label||r.vehicleId],['FORGALMI',r.forgalmi],['JÁRMŰTÍPUS',r.vehicleType],['MENET / TRIP',r.trip],['MEGÁLLÓ',r.stop],['GPS',hasGps?lat.toFixed(6)+', '+lon.toFixed(6):null],['FORRÁS',r.realtimeSource||'WinMenetrend']];
-        const btn=hasGps?`<button type="button" data-regional-locate="${i}" style="margin-top:7px">TÉRKÉPEN MUTAT</button>`:'';
-        return `<article class="vehicleCard" style="border:1px solid ${border};border-left:5px solid ${border};min-width:0"><div class="vehicleTop"><div class="vehicleTitle">${escapeHtml(provider)} · ${escapeHtml(name)}</div><div class="sourceTag">VALÓS FORRÁS</div></div>${fields.map(([k,v])=>`<div class="field"><b>${escapeHtml(k)}</b><span>${escapeHtml(v===null||v===undefined||v===""?'NINCS ADAT':String(v))}</span></div>`).join('')}${btn}</article>`;
+        const delayRaw=r.delaySeconds??r.delay_seconds??r.arrivalDelay??r.arrival_delay;
+        const delayNum=delayRaw===null||delayRaw===undefined||String(delayRaw).trim()===""?null:Number(delayRaw);
+        const delay=Number.isFinite(delayNum)?(delayNum<0?"SIETÉS −"+Math.abs(delayNum)+" mp":delayNum>0?"KÉSÉS +"+delayNum+" mp":"PONTOS 0 mp"):null;
+        const speedRaw=r.speedKmh??r.speed_kmh??r.speed;
+        const speedNum=speedRaw===null||speedRaw===undefined||String(speedRaw).trim()===""?null:Number(speedRaw);
+        const speed=Number.isFinite(speedNum)?speedNum.toFixed(1)+" km/h":null;
+        const fields=[
+          ["SZOLGÁLTATÓ",provider],["JÁRAT",r.route],["LABEL",r.label],
+          ["FORDA",r.forda||r.fordaszam],["RENDSZÁM",r.plate],
+          ["FORGALMI",r.forgalmi],["MEGÁLLÓ",r.stop],
+          ["SEBESSÉG",speed],["SAJÁT GPS",hasGps?lat.toFixed(6)+", "+lon.toFixed(6):null],
+          ["JÁRMŰ ID",r.vehicleId],["ELTÉRÉS",delay],["JÁRMŰTÍPUS",r.vehicleType],
+          ["BLOKK AZONOSÍTÓ",r.blockId||r.block_id],["JÁRMŰ#",r.blockVehicleNumber||r.vehicleNumber||r.fleetNumber],
+          ["ALACSONYPADLÓS",r.lowFloor===true?"IGEN":r.lowFloor===false?"NEM":null],
+          ["TRIP",r.trip],["STOP ID",r.stopId||r.stop_id],["STOP SORREND",r.stopSequence||r.stop_sequence],
+          ["IRÁNY",r.direction||r.heading]
+        ];
+        const btn=hasGps?`<button type="button" data-regional-locate="${i}" style="margin-top:9px">TÉRKÉPEN MUTAT</button>`:'';
+        return `<article class="vehicleCard regionalVehicleCard ${isVolan?"regionalVolanCard":"regionalMavCard"}" style="--regional-accent:${accent};border:2px solid ${border};border-left:6px solid ${border};min-width:0"><div class="vehicleTop"><div class="vehicleTitle">${isVolan?"🚌":"🚆"} ${escapeHtml(provider)} · ${escapeHtml(name)}</div><div class="sourceTag">VALÓS REALTIME</div></div>${fields.map(([k,v])=>`<div class="field"><b>${escapeHtml(k)}</b><span>${escapeHtml(v===null||v===undefined||v===""?'NINCS ADAT':String(v))}</span></div>`).join('')}${btn}</article>`;
       }).join('');
       cards.querySelectorAll('[data-regional-locate]').forEach(btn=>btn.addEventListener('click',()=>{
         const r=rows[Number(btn.dataset.regionalLocate)]; if(!r)return;
         const lat=Number(r.lat),lon=Number(r.lon);
-        if(Number.isFinite(lat)&&Number.isFinite(lon)&&typeof map!=="undefined"&&map){map.setView([lat,lon],Math.max(map.getZoom(),14));if(window.__attilaRegionalLayer)window.__attilaRegionalLayer.eachLayer(m=>{if(m.getLatLng&&Math.abs(m.getLatLng().lat-lat)<1e-7&&Math.abs(m.getLatLng().lng-lon)<1e-7)m.openPopup();});}
+        if(r.lat!==null&&r.lat!==undefined&&r.lon!==null&&r.lon!==undefined&&Number.isFinite(lat)&&Number.isFinite(lon)&&typeof map!=="undefined"&&map){map.setView([lat,lon],Math.max(map.getZoom(),14));if(window.__attilaRegionalLayer)window.__attilaRegionalLayer.eachLayer(m=>{if(m.getLatLng&&Math.abs(m.getLatLng().lat-lat)<1e-7&&Math.abs(m.getLatLng().lng-lon)<1e-7)m.openPopup();});}
       }));
     }
   }
@@ -6577,14 +6632,13 @@ function renderRegionalRealtime(){
     const layer=window.__attilaRegionalLayer;layer.clearLayers();
     for(const r of rows){
       const lat=Number(r.lat),lon=Number(r.lon);
-      if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)continue;
+      if(r.lat===null||r.lat===undefined||r.lon===null||r.lon===undefined||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)continue;
       const provider=String(r.provider||"ISMERETLEN");
-      const color=provider==="VOLÁN"?"#ff8a24":provider==="MÁV-HÉV"?"#33b879":"#a87955";
+      const color=provider==="VOLÁN"?"#ff9b35":provider==="MÁV-HÉV"?"#42d39b":"#b58a67";
       const popup='<div style="min-width:220px;color:#101820"><b>'+escapeHtml(provider)+' – VALÓS JÁRMŰ</b><div>JÁRAT: '+escapeHtml(r.route||"NINCS ADAT")+'</div><div>JÁRMŰ: '+escapeHtml(r.plate||r.label||r.vehicleId||"NINCS ADAT")+'</div><div>TRIP: '+escapeHtml(r.trip||"NINCS ADAT")+'</div><div>JÁRMŰTÍPUS: '+escapeHtml(r.vehicleType||"NINCS ADAT")+'</div><div>FORGALMI: '+escapeHtml(r.forgalmi||"NINCS ADAT")+'</div><div>GPS: '+lat.toFixed(6)+', '+lon.toFixed(6)+'</div></div>';
       window.L.circleMarker([lat,lon],{radius:7,color:"#fff",weight:2,fillColor:color,fillOpacity:.95}).bindPopup(popup,{maxWidth:360}).addTo(layer);
     }
   }catch(e){try{logLine("Regionális térképréteg hiba: "+(e?.message||e));}catch(_){}}
-  if(cards){cards.querySelectorAll('article.vehicleCard').forEach(card=>{card.style.color='var(--text)';});}
 }
 
 
@@ -9031,8 +9085,9 @@ window.extractFutarVehicles = function(json){
       const trainNo=v?.trip?.domesticResTrainNumber||null;
       const raw=v?.nextStop?.arrivalDelay;
       const delay=raw===null||raw===undefined||raw===""?null:Number(raw);
-      const delayText=Number.isFinite(delay)?(delay<0?"SIETÉS "+Math.abs(delay)+" mp":delay>0?"KÉSÉS +"+delay+" mp":"PONTOS 0 mp"):"NINCS ADAT";
-      const speed=Number.isFinite(Number(v?.speed))?Number(v.speed):null;
+      const delayText=Number.isFinite(delay)?(delay<0?"SIETÉS −"+Math.abs(delay)+" mp":delay>0?"KÉSÉS +"+delay+" mp":"PONTOS 0 mp"):"NINCS ADAT";
+      const speedRaw=v?.speed;
+      const speed=speedRaw===null||speedRaw===undefined||String(speedRaw).trim()===""?null:(Number.isFinite(Number(speedRaw))?Number(speedRaw):null);
       const updated=v?.lastUpdated===null||v?.lastUpdated===undefined||v?.lastUpdated===""?null:Number(v.lastUpdated);
       const updatedText=Number.isFinite(updated)?new Date(updated>1e12?updated:updated*1000).toLocaleString("hu-HU"):"NINCS ADAT";
       const popup='<div style="min-width:245px;color:#101820"><b>MÁV / VALÓS JÁRMŰ</b>'+ 
@@ -9091,7 +9146,7 @@ window.extractFutarVehicles = function(json){
       ];
       const card=document.createElement("div");
       card.className="vehicleCard attiMavVehicleCard";
-      card.style.borderColor="#8b61b5";
+      card.style.setProperty("--regional-accent","#d5b5ff");
       card.innerHTML='<div class="vehicleTop"><div class="vehicleTitle">🚆 '+esc(label)+'</div><div class="sourceTag">MÁV REALTIME</div></div>'+vals.map(([k,val])=>'<div class="field"><b>'+esc(k)+'</b><span>'+esc(val===undefined||val===null||val===""?"NINCS ADAT":String(val))+'</span></div>').join("");
       if(hasGps) card.addEventListener("click",()=>{try{if(typeof map!=="undefined"&&map){map.setView([lat,lon],Math.max(map.getZoom(),14));if(window.__attilaMavLayer)window.__attilaMavLayer.eachLayer(m=>{if(m.getLatLng&&Math.abs(m.getLatLng().lat-lat)<1e-7&&Math.abs(m.getLatLng().lng-lon)<1e-7)m.openPopup();});}}catch(e){}});
       list.appendChild(card);
