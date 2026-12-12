@@ -8628,8 +8628,27 @@ window.extractFutarVehicles = function(json){
       $id("clearLibraryBtn")?.addEventListener("click",clearLibrary);
       const bf=$id("bkkGtfsLocalFile"),vf=$id("volanGtfsFile"),mf=$id("mavGtfsFile");
       bf?.addEventListener("change",async e=>{const f=e.target.files?.[0];if(f){try{await window.loadBkkGtfs(f);await saveGtfs(f,"BKK");}catch(err){status("BKK GTFS helyi betöltési hiba: "+(err?.message||err));}}});
-      vf?.addEventListener("change",e=>{const f=e.target.files?.[0];if(f)saveGtfs(f,"VOLAN")});
-      mf?.addEventListener("change",e=>{const f=e.target.files?.[0];if(f)saveGtfs(f,"MAV")});
+      async function loadAndSaveRegionalGtfs(file,provider){
+        if(!file)return;
+        const statusId="commonStopStatus";
+        const statusEl=$id(statusId);
+        const label=provider==="VOLAN"?"VOLÁN":"MÁV";
+        try{
+          if(statusEl)statusEl.textContent=label+" GTFS: ZIP feldolgozása folyamatban…";
+          if(typeof window.loadCommonTransitProvider!=="function")throw new Error("A közös GTFS-betöltő nem érhető el.");
+          const loaded=await window.loadCommonTransitProvider(file,provider);
+          if(loaded===false)throw new Error("A ZIP feldolgozása nem sikerült; a korábbi adatokat változatlanul hagytuk.");
+          await saveGtfs(file,provider);
+          if(statusEl)statusEl.textContent=label+" GTFS: BETÖLTVE · "+(Number(file.size||0)/1048576).toFixed(1)+" MB · "+new Date().toLocaleTimeString("hu-HU");
+          if(typeof logLine==="function")logLine(label+" GTFS: ZIP feldolgozva, "+(window.__ATTILA_COMMON_PROVIDERS?.[provider]?.stops?.length||0)+" megálló betöltve és helyben elmentve.");
+        }catch(err){
+          if(statusEl)statusEl.textContent=label+" GTFS BETÖLTÉSI HIBA: "+(err?.message||err);
+          if(typeof logLine==="function")logLine(label+" GTFS betöltési hiba: "+(err?.message||err));
+          alert(label+" GTFS betöltése nem sikerült. Részletek: "+(err?.message||err));
+        }
+      }
+      vf?.addEventListener("change",e=>{const f=e.target.files?.[0];if(f)loadAndSaveRegionalGtfs(f,"VOLAN")});
+      mf?.addEventListener("change",e=>{const f=e.target.files?.[0];if(f)loadAndSaveRegionalGtfs(f,"MAV")});
       await renderSavedPdfs();
       if(!window.__ATTILA_GTFS_STARTUP_HANDLED__)await restoreGtfs();
       logLine("FIX27: PDF + BKK/VOLÁN/MÁV tartós tár inicializálva.");
