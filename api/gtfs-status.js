@@ -33,10 +33,19 @@ module.exports = async function handler(req, res) {
     const providers = {};
     for (const p of ["BKK", "VOLAN", "MAV"]) {
       const m = manifest.providers && manifest.providers[p];
-      const found = m && files.find(x => x.pathname === m.pathname);
-      providers[p] = m && found ? {
-        active: true, pathname: m.pathname, sizeBytes: found.sizeBytes,
-        uploadedAt: m.uploadedAt || found.uploadedAt, source: m.source || "unknown"
+      let found = m && files.find(x => x.pathname === m.pathname);
+      // A helyes szolgáltatói mappába kézzel feltöltött ZIP is felismerhető,
+      // akkor is, ha a manifest még nem frissült.
+      if (!found) {
+        const candidates = files
+          .filter(x => x.pathname.startsWith("attila-gtfs/" + p + "/") && /\\.zip$/i.test(x.pathname))
+          .sort((a, b) => new Date(b.uploadedAt || 0).getTime() - new Date(a.uploadedAt || 0).getTime());
+        found = candidates[0] || null;
+      }
+      providers[p] = found ? {
+        active: true, pathname: found.pathname, sizeBytes: found.sizeBytes,
+        uploadedAt: (m && m.pathname === found.pathname && m.uploadedAt) || found.uploadedAt,
+        source: (m && m.pathname === found.pathname && m.source) || "Blob mappa-felderítés"
       } : { active: false, sizeBytes: 0, uploadedAt: null };
     }
     return res.status(200).json({
