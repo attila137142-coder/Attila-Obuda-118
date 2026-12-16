@@ -1429,6 +1429,19 @@ body.attila-matrix-eco #attilaMatrixBar,body.attila-matrix-full #attilaMatrixBar
   </div>
 </section>
 
+<section class="panel" id="attilaMavLiveGraphql">
+  <h3>🚆 MÁV · VALÓS IDEJŰ VONATKÖVETÉS (EMMA)</h3>
+  <div class="panelBody">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+      <button id="attilaMavLiveRefresh" type="button">ÉLŐ ADATOK FRISSÍTÉSE</button>
+      <span id="attilaMavLiveStatus" class="small" aria-live="polite">MÁVPlusz / EMMA kapcsolat ellenőrzésére vár.</span>
+    </div>
+    <div class="small" style="margin-bottom:8px">Forrás: MÁVPlusz / EMMA GraphQL. A járműpozíciók valós idejű lekérdezésből származnak. A késés csak külön, hiteles adat esetén jelenik meg; hiányzó mező: NINCS ADAT.</div>
+    <div id="attilaMavLiveCount" style="font-size:20px;font-weight:900;color:#d5b5ff">NINCS ADAT</div>
+    <div id="attilaMavLiveCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px"><div class="small">Várakozás az első élő lekérdezésre.</div></div>
+  </div>
+</section>
+
 <section class="panel fix32Panel" id="fix32VehicleFocusPanel">
   <h3>🚍 JÁRMŰPANELEK · BKK / VOLÁN / MÁV / GYERMEKVASÚT</h3>
   <div class="panelBody">
@@ -1706,6 +1719,8 @@ const FUTAR_URL =
 
 
 let map = null;
+/* MÁV realtime integration: expose the existing Leaflet map to the isolated live-feed module. */
+Object.defineProperty(window,'attilaMap',{configurable:true,get:function(){return map;}});
 let vehicleLayer = null;
 let myMarker = null;
 let myGpsRadiusCircle = null;
@@ -11138,6 +11153,58 @@ body.attila-layout-preview #attilaPreviewNotice{display:block}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
  else init();
+})();
+</script>
+
+<script id="attila-mav-emma-live-v1">
+(function(){
+ 'use strict';
+ const endpoint='/api/mav-realtime';
+ const query='{ vehiclePositions(swLat:45.7, swLon:16.1, neLat:48.6, neLon:22.9, modes:[RAIL,RAIL_REPLACEMENT_BUS,SUBURBAN_RAILWAY,TRAMTRAIN]) { vehicleId lat lon heading label lastUpdated speed } }';
+ let busy=false, layer=null, lastRows=[];
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const val=v=>v===null||v===undefined||v===''?'NINCS ADAT':v;
+ function status(t,bad){const e=$('attilaMavLiveStatus');if(e){e.textContent=t;e.style.color=bad?'#ff7777':'#9ee7b5';}}
+ function render(rows){
+  lastRows=rows;
+  const count=$('attilaMavLiveCount'), cards=$('attilaMavLiveCards');
+  if(count)count.textContent=rows.length+' VALÓS IDEJŰ MÁV-JÁRMŰ';
+  if(!rows.length){if(cards)cards.innerHTML='<div class="small">A forrás jelenleg nem adott vissza vonatpozíciót. NINCS ADAT.</div>';}
+  else if(cards)cards.innerHTML=rows.slice(0,120).map((v,i)=>'<article class="vehicleCard" style="border:1px solid #8b68b4;border-left:5px solid #b98be8;border-radius:9px;padding:9px;background:#10131d"><div style="font-size:16px;font-weight:900;color:#e4caff">🚆 '+esc(val(v.label||v.vehicleId))+'</div><div class="field"><b>JÁRMŰAZONOSÍTÓ</b><span>'+esc(val(v.vehicleId))+'</span></div><div class="field"><b>SEBESSÉG</b><span>'+esc(v.speed==null?'NINCS ADAT':Math.round(Number(v.speed)*3.6)+' km/h')+'</span></div><div class="field"><b>IRÁNY</b><span>'+esc(val(v.heading))+'</span></div><div class="field"><b>GPS</b><span>'+esc(v.lat)+', '+esc(v.lon)+'</span></div><div class="field"><b>FRISSÍTVE</b><span>'+esc(v.lastUpdated?new Date(Number(v.lastUpdated)*1000).toLocaleString('hu-HU'):'NINCS ADAT')+'</span></div></article>').join('');
+  const target=$('fix32MavVehicles'); if(target)target.innerHTML=rows.length?rows.slice(0,100).map(v=>'<div class="vehicleCard" style="border-left:4px solid #b98be8;padding:7px;margin:5px 0"><b>🚆 '+esc(val(v.label||v.vehicleId))+'</b><div class="small">GPS: '+esc(v.lat)+', '+esc(v.lon)+' · Sebesség: '+esc(v.speed==null?'NINCS ADAT':Math.round(Number(v.speed)*3.6)+' km/h')+'</div></div>').join(''):'NINCS ADAT';
+  const n=$('fix32MavCount'); if(n)n.textContent=rows.length?String(rows.length)+' AKTÍV':'NINCS ADAT';
+  const body=$('regionalRealtimeBody'); if(body){const old=body.querySelector('[data-mav-live-row]');if(old)old.remove();rows.slice(0,100).forEach(v=>{const tr=document.createElement('tr');tr.dataset.mavLiveRow='1';tr.innerHTML='<td class="rtMav">MÁV EMMA</td><td>'+esc(val(v.label||v.vehicleId))+'</td><td>NINCS ADAT</td><td>NINCS ADAT</td><td>NINCS ADAT</td><td>NINCS ADAT</td><td>NINCS ADAT</td>';body.appendChild(tr);});}
+  const map=window.attilaMap,L=window.L;
+  if(map&&L){
+   if(!layer){layer=L.layerGroup().addTo(map);}
+   layer.clearLayers();
+   rows.forEach(v=>{const lat=Number(v.lat),lon=Number(v.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+    const marker=L.circleMarker([lat,lon],{radius:7,color:'#b98be8',weight:2,fillColor:'#7c3fb2',fillOpacity:.95});
+    marker.bindPopup('<b>MÁV · '+esc(val(v.label||v.vehicleId))+'</b><br>Azonosító: '+esc(val(v.vehicleId))+'<br>Sebesség: '+esc(v.speed==null?'NINCS ADAT':Math.round(Number(v.speed)*3.6)+' km/h')+'<br>Frissítés: '+esc(v.lastUpdated?new Date(Number(v.lastUpdated)*1000).toLocaleString('hu-HU'):'NINCS ADAT'));
+    marker.addTo(layer);
+   });
+  }
+ }
+ async function refresh(){
+  if(busy)return;busy=true;const btn=$('attilaMavLiveRefresh');if(btn)btn.disabled=true;status('MÁVPlusz / EMMA élő adatainak lekérése…');
+  try{
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{}}),cache:'no-store'});
+   const data=await response.json();
+   if(!response.ok)throw new Error((data&&data.message)||('HTTP '+response.status));
+   if(data.errors&&data.errors.length)throw new Error(data.errors.map(x=>x.message).join('; '));
+   const rows=data&&data.data&&data.data.vehiclePositions;
+   if(!Array.isArray(rows))throw new Error('A GraphQL válaszban nem található vehiclePositions lista.');
+   render(rows);
+   status('Kapcsolat rendben · '+new Date().toLocaleTimeString('hu-HU')+' · '+rows.length+' jármű. A következő frissítés 60 másodperc múlva.');
+  }catch(e){status('MÁV élő adat nem érhető el: '+(e.message||e)+' · NINCS ADAT',true);const c=$('attilaMavLiveCount');if(c)c.textContent='NINCS ADAT';}
+  finally{busy=false;if(btn)btn.disabled=false;}
+ }
+ function init(){
+  const btn=$('attilaMavLiveRefresh');if(btn&&!btn.dataset.bound){btn.dataset.bound='1';btn.addEventListener('click',refresh);}
+  refresh();setInterval(refresh,60000);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
 
