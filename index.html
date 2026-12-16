@@ -2612,12 +2612,12 @@ async function loadBkkGtfs(localFile=null){
     const stopRows=parseCsv(stopsText);
     const newStops=[];const newStopMap=new Map();
     for(let i=0;i<stopRows.length;i++){
-      const r=stopRows[i];const lat=parseFloat(r.stop_lat),lon=parseFloat(r.stop_lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
-      const stop={id:String(r.stop_id||''),name:String(r.stop_name||''),lat,lon,code:String(r.stop_code||''),parentId:String(r.parent_station||''),locationType:String(r.location_type||''),desc:String(r.stop_desc||'')};
-      if(!stop.id)continue;newStops.push(stop);newStopMap.set(stop.id,stop);
+      const r=stopRows[i];const latRaw=String(r.stop_lat??'').trim(),lonRaw=String(r.stop_lon??'').trim(),lat=latRaw!==''?Number(latRaw):null,lon=lonRaw!==''?Number(lonRaw):null,hasCoords=Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;
+      const stop={id:String(r.stop_id||'').trim(),name:String(r.stop_name||'').trim(),lat:hasCoords?lat:null,lon:hasCoords?lon:null,code:String(r.stop_code||''),parentId:String(r.parent_station||''),locationType:String(r.location_type||''),desc:String(r.stop_desc||'')};
+      if(!stop.id||!stop.name)continue;newStops.push(stop);newStopMap.set(stop.id,stop);
       if(i&&i%5000===0){if(progress)progress.textContent='BKK GTFS: megállók feldolgozása · '+i.toLocaleString('hu-HU')+' / '+stopRows.length.toLocaleString('hu-HU');await new Promise(r=>setTimeout(r,0));}
     }
-    if(!newStops.length)throw new Error('A stops.txt beolvasható, de nincs benne érvényes, koordinátás megálló.');
+    if(!newStops.length)throw new Error('A stops.txt beolvasható, de nincs benne használható stop_id + stop_name megálló.');
     if(progress)progress.textContent='BKK GTFS: routes.txt beolvasása…';
     const routesText=await window.attilaStreamZipText(blob,'routes.txt');
     const newRoutes=new Map();
@@ -2695,6 +2695,7 @@ function findNearestStop(
     const s of gtfsStops
   ){
 
+    if(!Number.isFinite(s.lat)||!Number.isFinite(s.lon)||Math.abs(s.lat)>90||Math.abs(s.lon)>180)continue;
     const d =
       distanceKm(
         {
