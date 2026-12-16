@@ -38,7 +38,7 @@ module.exports = async function handler(req, res) {
       // akkor is, ha a manifest még nem frissült.
       if (!found) {
         const candidates = files
-          .filter(x => x.pathname.startsWith("attila-gtfs/" + p + "/") && /\\.zip$/i.test(x.pathname))
+          .filter(x => x.pathname.startsWith("attila-gtfs/" + p + "/") && /\.zip$/i.test(x.pathname))
           .sort((a, b) => new Date(b.uploadedAt || 0).getTime() - new Date(a.uploadedAt || 0).getTime());
         found = candidates[0] || null;
       }
