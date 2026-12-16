@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATTILA KÖZPONT – VOLÁN GTFS feltöltés</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:22px;background:#08121a;color:#e9f4f8;font:16px/1.5 system-ui,Arial,sans-serif}
+main{max-width:680px;margin:5vh auto;padding:22px;background:#10212c;border:1px solid #315263;border-radius:16px;box-shadow:0 12px 40px #0008}
+h1{font-size:22px;color:#ffd65a;margin:0 0 8px}p{color:#b7c8d0}.field{display:block;margin:16px 0 6px;font-weight:700}
+input{display:block;width:100%;padding:13px;border-radius:9px;border:1px solid #526c7a;background:#f3f7f8;color:#071018;font-size:16px}
+button{margin-top:18px;padding:13px 18px;border:1px solid #4d849c;border-radius:9px;background:#17445a;color:white;font-weight:800;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}#status{margin-top:18px;padding:12px;border:1px dashed #58717d;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+small{color:#9db1bc}.ok{color:#76efad}.bad{color:#ff9999}
+</style>
+</head>
+<body><main>
+<h1>ATTILA KÖZPONT · VOLÁN GTFS FELTÖLTÉS</h1>
+<p>A 100 MB feletti ZIP közvetlen, darabolt feltöltése a privát Vercel Blob tárhelyre. A feltöltés nem a GitHubba kerül.</p>
+<label class="field" for="secret">Egyszeri feltöltési kulcs</label>
+<input id="secret" type="password" autocomplete="off" placeholder="Feltöltési kulcs">
+<label class="field" for="file">VOLÁN GTFS ZIP</label>
+<input id="file" type="file" accept=".zip,application/zip">
+<button id="go">VOLÁN GTFS FELTÖLTÉSE</button>
+<div id="status">Várakozás a fájl kiválasztására.</div>
+<p><small>Csak a VOLÁN szolgáltatóhoz enged feltölteni. A régi aktív csomag nem törlődik; az új csak sikeres feltöltés után válik aktívvá.</small></p>
+</main>
+<script type="module">
+import { upload } from "https://esm.sh/@vercel/blob/client@2.9.0";
+const $=id=>document.getElementById(id);
+$("go").addEventListener("click",async()=>{
+ const file=$("file").files?.[0],secret=$("secret").value.trim(),status=$("status"),button=$("go");
+ if(!file){status.textContent="Válaszd ki a VOLÁN ZIP-fájlt.";return;}
+ if(!/\.zip$/i.test(file.name)){status.textContent="A kiválasztott fájl nem ZIP.";return;}
+ if(file.size>120*1024*1024){status.textContent="A fájl meghaladja a 120 MB-os korlátot.";return;}
+ if(!secret){status.textContent="Add meg a feltöltési kulcsot.";return;}
+ const version="01778.20261215";
+ const path="attila-gtfs/VOLAN/VOLAN_"+version+"_"+Date.now()+".zip";
+ button.disabled=true;status.textContent="Feltöltés előkészítése…";
+ try{
+  const result=await upload(path,file,{
+   access:"private",handleUploadUrl:"/api/gtfs-upload",multipart:true,
+   clientPayload:JSON.stringify({secret,provider:"VOLAN",feedVersion:version}),
+   onUploadProgress(p){status.textContent="VOLÁN GTFS feltöltése: "+Math.round(p.percentage)+"% · "+(p.loaded/1048576).toFixed(1)+" / "+(p.total/1048576).toFixed(1)+" MB";}
+  });
+  status.innerHTML='<span class="ok">SIKERES FELTÖLTÉS</span>\n'+result.pathname+'\nA közös GTFS-manifest frissítése elindult. Nyisd meg az ATTILA KÖZPONTOT, majd frissítsd az oldalt.';
+ }catch(e){status.innerHTML='<span class="bad">FELTÖLTÉSI HIBA</span>\n'+(e?.message||String(e));}
+ finally{button.disabled=false;}
+});
+</script></body></html>
