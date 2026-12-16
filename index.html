@@ -11248,7 +11248,25 @@ body.attila-layout-preview #attilaPreviewNotice{display:block}
   const $=id=>document.getElementById(id);
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const norm=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("hu-HU").replace(/[^a-z0-9]+/g," ").trim();
-  function stops(){return (window.__ATTILA_COMMON_PROVIDERS?.BKV?.stops||[]).filter(s=>s&&s.id&&s.name);}
+  function stops(){
+    // Elsődleges a közös BKV-szolgáltatói lista. Ha annak tükrözése még nem futott le,
+    // a fő BKK GTFS-betöltő által már feldolgozott stops tömbből is keresünk.
+    let rows=window.__ATTILA_COMMON_PROVIDERS?.BKV?.stops;
+    if(!Array.isArray(rows)||!rows.length){
+      try{
+        if(typeof gtfsStops!=="undefined"&&Array.isArray(gtfsStops)&&gtfsStops.length){
+          rows=gtfsStops.map(s=>({
+            id:String(s.id||""),name:String(s.name||""),code:String(s.code||""),
+            lat:Number.isFinite(Number(s.lat))?Number(s.lat):null,
+            lon:Number.isFinite(Number(s.lon))?Number(s.lon):null
+          })).filter(s=>s.id&&s.name);
+          const p=window.__ATTILA_COMMON_PROVIDERS?.BKV;
+          if(p){p.stops=rows;p.loaded=true;}
+        }
+      }catch(e){}
+    }
+    return (Array.isArray(rows)?rows:[]).filter(s=>s&&s.id&&s.name);
+  }
   function ready(out){const a=stops();if(!a.length){out.innerHTML="<b>BKV/BKK GTFS: NINCS ADAT.</b><br>A BKK stops.txt még nem töltődött be. Frissítsd az oldalt, és ellenőrizd a GTFS-tárhely állapotát.";return null;}return a;}
   function card(s){const coords=Number.isFinite(s.lat)&&Number.isFinite(s.lon)?s.lat.toFixed(6)+", "+s.lon.toFixed(6):"GPS-koordináta: NINCS ADAT";return '<article style="padding:9px 7px;border-top:1px solid rgba(128,128,128,.25)"><b>🔵 BKV/BKK · '+esc(s.name)+'</b><br><span class="small">GTFS stop_id: '+esc(s.id)+(s.code?' · stop_code: '+esc(s.code):'')+' · '+esc(coords)+'</span><br><button type="button" class="commonStopDepartBtn" data-provider="BKV" data-stop="'+esc(s.id)+'" style="margin-top:6px;padding:7px 10px">INDULÁSOK / MENETREND</button></article>';}
   function searchId(){const out=$("bkkGtfsCodeResults"),raw=String($("bkkGtfsCodeSearch")?.value||"").trim();if(!out)return;if(!raw){out.textContent="Írd be a BKV/BKK GTFS-azonosítót.";return;}const a=ready(out);if(!a)return;const q=raw.toLowerCase(),compact=q.replace(/[^a-z0-9]/g,""),digits=compact.replace(/\D/g,"");let hits=a.filter(s=>String(s.id).toLowerCase()===q||String(s.code||"").toLowerCase()===q);if(!hits.length)hits=a.filter(s=>{const id=String(s.id||"").toLowerCase(),code=String(s.code||"").toLowerCase(),idCompact=id.replace(/[^a-z0-9]/g,""),codeCompact=code.replace(/[^a-z0-9]/g,"");return idCompact.includes(compact)||codeCompact.includes(compact)||(digits&&((id+ " "+code).replace(/\D/g,"").endsWith(digits)));});hits=hits.slice(0,30);out.innerHTML=hits.length?'<b>'+hits.length+' BKV/BKK GTFS-találat</b>'+hits.map(card).join(""):'NINCS TALÁLAT a betöltött BKV/BKK stops.txt-ben.';}
