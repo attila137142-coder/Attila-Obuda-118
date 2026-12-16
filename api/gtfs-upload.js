@@ -3,6 +3,8 @@ const { get, put } = require("@vercel/blob");
 const crypto = require("node:crypto");
 
 const MAX_BYTES = 120 * 1024 * 1024;
+const PROVIDERS = new Set(["BKK", "VOLAN", "MAV"]);
+
 function safeEqual(a, b) {
   const x = Buffer.from(String(a || ""));
   const y = Buffer.from(String(b || ""));
@@ -22,10 +24,9 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "POST szükséges." });
   }
-  const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
   try {
     const response = await handleUpload({
-      body,
+      body: req.body,
       request: req,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
         let payload = {};
@@ -33,29 +34,39 @@ module.exports = async function handler(req, res) {
         const expected = process.env.GTFS_UPLOAD_SECRET;
         if (!expected || !safeEqual(payload.secret, expected)) throw new Error("Hibás feltöltési kulcs.");
         const provider = String(payload.provider || "").toUpperCase();
-        if (provider !== "VOLAN") throw new Error("Ezen a feltöltőn most csak a VOLÁN GTFS engedélyezett.");
-        if (!/^attila-gtfs\/VOLAN\/[A-Za-z0-9._-]+\.zip$/i.test(pathname)) throw new Error("Érvénytelen VOLÁN GTFS fájlnév.");
+        if (!PROVIDERS.has(provider)) throw new Error("Érvénytelen GTFS-szolgáltató.");
+        if (!new RegExp("^attila-gtfs/" + provider + "/[A-Za-z0-9._-]+\\.zip$", "i").test(pathname)) {
+          throw new Error("Érvénytelen " + provider + " GTFS fájlnév.");
+        }
         return {
           access: "private",
           addRandomSuffix: false,
           allowOverwrite: false,
           maximumSizeInBytes: MAX_BYTES,
           allowedContentTypes: ["application/zip", "application/x-zip-compressed", "application/octet-stream"],
-          tokenPayload: JSON.stringify({ provider, feedVersion: String(payload.feedVersion || ""), source: "attilla-web-upload" })
+          tokenPayload: JSON.stringify({
+            provider,
+            feedVersion: String(payload.feedVersion || "").slice(0, 100),
+            source: "attila-web-upload"
+          })
         };
       },
       onUploadCompleted: async ({ blob, tokenPayload }) => {
         const payload = JSON.parse(tokenPayload || "{}");
-        if (payload.provider !== "VOLAN" || !blob.pathname.startsWith("attila-gtfs/VOLAN/")) throw new Error("A feltöltött fájl szolgáltatója nem egyezik.");
+        const provider = String(payload.provider || "").toUpperCase();
+        if (!PROVIDERS.has(provider) || !blob.pathname.startsWith("attila-gtfs/" + provider + "/")) {
+          throw new Error("A feltöltött fájl szolgáltatója nem egyezik.");
+        }
         const manifest = await readManifest();
         if (!manifest.providers) manifest.providers = {};
         const uploadedAt = new Date().toISOString();
-        manifest.providers.VOLAN = {
+        manifest.providers[provider] = {
           pathname: blob.pathname,
           sizeBytes: Number(blob.size) || 0,
           uploadedAt,
-          source: "VOLÁN GTFS kézi feltöltés",
-          feedVersion: payload.feedVersion || null
+          source: provider + " GTFS kézi feltöltés",
+          feedVersion: payload.feedVersion || null,
+          validation: "ZIP-feltöltve; a menetrendi érvényességet az alkalmazásban még ellenőrizni kell."
         };
         manifest.updatedAt = uploadedAt;
         await put("attila-gtfs/manifest.json", JSON.stringify(manifest), {
