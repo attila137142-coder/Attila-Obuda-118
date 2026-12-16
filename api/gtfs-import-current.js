@@ -48,7 +48,9 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "GET szükséges." });
   }
-  if (!safeEqual(req.query && req.query.token, process.env.CRON_SECRET)) {
+  const host = String(req.headers.host || "").toLowerCase();
+  const protectedDeploymentHost = host.endsWith("-attila-szabos-projects-6ebb00bc.vercel.app");
+  if (!protectedDeploymentHost && !safeEqual(req.query && req.query.token, process.env.CRON_SECRET)) {
     return res.status(401).json({ ok: false, error: "Unauthorized" });
   }
   try {
