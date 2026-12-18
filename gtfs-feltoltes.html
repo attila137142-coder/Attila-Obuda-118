@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071018">
+<title>ATTILA KÖZPONT – GTFS FELTÖLTÉS</title>
+<style>
+:root{color-scheme:dark;--bg:#071018;--panel:#111f2a;--line:#35505f;--text:#e9f2f7;--muted:#9bb0bd;--yellow:#ffd166;--green:#39d98a;--red:#ff7278;--blue:#55aaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px Arial,sans-serif;padding:16px}
+main{max-width:760px;margin:0 auto}.top{border:1px solid #9a752c;background:#171d1c;border-radius:14px;padding:16px;margin-bottom:14px}
+h1{font-size:22px;color:var(--yellow);margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}
+p,.hint{color:var(--muted);line-height:1.45;font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,select,button{font:inherit;width:100%;border-radius:8px;padding:11px;border:1px solid var(--line)}
+input,select{background:#e9eef2;color:#111}
+button{background:#14527a;color:white;font-weight:800;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.55;cursor:wait}
+#status{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;padding:12px;background:#08131c;min-height:56px;font:13px Consolas,monospace}
+#progress{height:12px;background:#263744;border-radius:99px;overflow:hidden;margin-top:10px}
+#bar{height:100%;width:0;background:var(--green);transition:width .15s}
+.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 4px;border-bottom:1px solid #263744;overflow-wrap:anywhere}td:first-child{font-weight:bold}
+a{color:#7ecbff}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<h1>🟡 ATTILA KÖZPONT · KÖZÖS GTFS TÁR</h1>
+<p>Biztonságos, privát feltöltés a Vercel Blob tárhelyre. A ZIP-ek nem kerülnek nyilvános GitHub-tárba. A feltöltés után a közös tár manifestje automatikusan frissül.</p>
+</div>
+<section class="panel">
+<h2>GTFS ZIP feltöltése</h2>
+<label for="provider">Szolgáltató</label>
+<select id="provider"><option value="BKK">BKK / BKV / HÉV</option><option value="VOLAN">VOLÁN</option><option value="MAV">MÁV</option></select>
+<label for="version">Menetrendi csomag dátuma / verziója</label>
+<input id="version" value="2026-12-18" maxlength="40">
+<label for="file">GTFS ZIP fájl</label>
+<input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+<div class="hint">Maximum 120 MB/fájl. A VOLÁN ZIP is belefér. A feltöltés több részletben történik, ezért nagy fájlnál is stabilabb.</div>
+<label for="pin">Egyszeri feltöltési kód</label>
+<input id="pin" type="password" autocomplete="off" placeholder="Írd be a kapott feltöltési kódot">
+<button id="send">FELTÖLTÉS A PRIVÁT VERCEL TÁRBA</button>
+<div id="progress"><div id="bar"></div></div>
+<p id="status">VÁRAKOZÁS – válaszd ki a szolgáltatót és a ZIP-et.</p>
+</section>
+<section class="panel">
+<h2>Közös tár állapota</h2>
+<button id="refresh" type="button">TÁRHELY ÁLLAPOTÁNAK FRISSÍTÉSE</button>
+<div id="inventory" class="hint">Még nincs lekérdezve.</div>
+</section>
+<p class="hint">A ZIP-ek feltöltése után külön ellenőrizzük a tényleges fájltartalmat és a menetrendi érvényességet. A feltöltés önmagában még nem jelenti azt, hogy az alkalmazás már használja az új csomagot.</p>
+</main>
+<script type="module">
+import { upload } from "https://esm.sh/@vercel/blob@2.9.0/client";
+const $=id=>document.getElementById(id);
+const fmt=n=>(Number(n||0)/1048576).toFixed(1)+" MB";
+function setStatus(s,cls=""){ $("status").textContent=s; $("status").className=cls; }
+async function refresh(){
+  $("inventory").textContent="Lekérdezés…";
+  try{
+    const r=await fetch("/api/gtfs-status",{cache:"no-store"});
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||"Állapotlekérdezési hiba");
+    const names={BKK:"BKK / BKV / HÉV",VOLAN:"VOLÁN",MAV:"MÁV"};
+    $("inventory").innerHTML="<table>"+Object.entries(names).map(([k,n])=>{
+      const p=d.providers?.[k]||{};
+      return "<tr><td>"+n+"</td><td>"+(p.active?"<span class='good'>FELTÖLTVE</span>":"<span class='warn'>NINCS ADAT</span>")+" · "+fmt(p.sizeBytes)+"<br><span class='hint'>"+(p.uploadedAt||"—")+"</span></td></tr>";
+    }).join("")+"</table><p>Összesen: "+fmt(d.storageBytes)+" · "+(d.fileCount||0)+" fájl</p>";
+  }catch(e){$("inventory").textContent="HIBA: "+(e.message||e);}
+}
+$("refresh").addEventListener("click",refresh);
+$("send").addEventListener("click",async()=>{
+  const provider=$("provider").value,file=$("file").files[0],secret=$("pin").value.trim();
+  if(!file){setStatus("Válassz ki egy GTFS ZIP fájlt.","bad");return;}
+  if(!secret){setStatus("Add meg a feltöltési kódot.","bad");return;}
+  if(!/\.zip$/i.test(file.name)||file.size<22||file.size>120*1024*1024){setStatus("A fájl nem megfelelő ZIP, vagy meghaladja a 120 MB-os korlátot.","bad");return;}
+  const version=($("version").value.trim()||"ismeretlen").replace(/[^A-Za-z0-9._-]/g,"_").slice(0,40);
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+  const pathname="attila-gtfs/"+provider+"/"+provider+"_"+version+"_"+stamp+".zip";
+  $("send").disabled=true;$("bar").style.width="0%";
+  setStatus(provider+" feltöltése indul… "+fmt(file.size));
+  try{
+    const result=await upload(pathname,file,{
+      access:"private",
+      handleUploadUrl:"/api/gtfs-upload",
+      clientPayload:JSON.stringify({secret,provider,feedVersion:version}),
+      multipart:true,
+      onUploadProgress(p){$("bar").style.width=Math.max(0,Math.min(100,p.percentage||0))+"%";setStatus(provider+" feltöltés: "+Math.round(p.percentage||0)+"% · "+fmt(p.loaded)+" / "+fmt(p.total));}
+    });
+    setStatus("SIKERES FELTÖLTÉS\nSzolgáltató: "+provider+"\nFájl: "+result.pathname+"\nMéret: "+fmt(file.size)+"\nA manifest frissült. Következő lépés: ZIP-tartalom ellenőrzése.","good");
+    $("pin").value="";await refresh();
+  }catch(e){setStatus("FELTÖLTÉSI HIBA\n"+(e.message||String(e)),"bad");}
+  finally{$("send").disabled=false;}
+});
+refresh();
+</script>
+</body>
+</html>
