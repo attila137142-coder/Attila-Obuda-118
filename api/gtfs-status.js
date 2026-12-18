@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
 
     for (const p of ["BKK", "VOLAN", "MAV"]) {
       const candidates = files
-        .filter(x => x.pathname.startsWith("attila-gtfs/" + p + "/") && /\\.zip$/i.test(x.pathname))
+        .filter(x => x.pathname.startsWith("attila-gtfs/" + p + "/") && /\.zip$/i.test(x.pathname))
         .sort((a, b) => new Date(b.uploadedAt || 0).getTime() - new Date(a.uploadedAt || 0).getTime());
 
       // Mindig a szolgáltató mappájának legfrissebb tényleges Blob ZIP-je legyen aktív.
