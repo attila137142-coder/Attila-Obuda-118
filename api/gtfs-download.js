@@ -1,3 +1,5 @@
+const { Readable } = require("node:stream");
+
 const OWNER = "attila137142-coder";
 const REPO = "Attila-Obuda-118";
 const RELEASE_PREFIX = "GTFS-ARCHIVUM-";
@@ -23,7 +25,7 @@ async function getLatestRelease() {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.setHeader("Allow", "GET, HEAD");
@@ -50,18 +52,49 @@ module.exports = async function handler(req, res) {
       return res.status(404).json({ error: provider + " GTFS még nincs ebben az archívumban." });
     }
 
-    // A nagy ZIP-et nem a Vercel Function továbbítja: 302-vel közvetlenül
-    // a GitHub Releases CDN-re irányítjuk a klienst, így nem fogy a Vercel
-    // Function válaszkerete és adatforgalma a 60–110 MB-os csomagokra.
-    res.statusCode = 302;
-    res.setHeader("Location", asset.browser_download_url);
+    if (req.method === "HEAD") {
+      res.setHeader("X-GTFS-Release", release.tag_name);
+      res.setHeader("X-GTFS-Asset-Bytes", String(asset.size || 0));
+      return res.status(200).end();
+    }
+
+    // A GitHub Release CDN nem biztosít böngészős CORS-hozzáférést.
+    // Ezért a letöltést szerveroldalon nyitjuk meg, és a ZIP-et darabokban
+    // továbbítjuk a telefon böngészőjének. A stream nem tölti be a teljes
+    // 60–105 MB-os fájlt a Function memóriájába, és nem ütközik a 4.5 MB-os
+    // nem streamelt válaszkorlátba.
+    const upstream = await fetch(asset.browser_download_url, {
+      method: "GET",
+      redirect: "follow",
+      headers: { "User-Agent": "Attila-Kozlekedes-GTFS" }
+    });
+
+    if (!upstream.ok || !upstream.body) {
+      throw new Error("GitHub asset HTTP " + upstream.status);
+    }
+
+    res.statusCode = 200;
     res.setHeader("Content-Type", "application/zip");
     res.setHeader("Content-Disposition", 'attachment; filename="' + assetName + '"');
     res.setHeader("X-GTFS-Release", release.tag_name);
-    return res.end();
+    res.setHeader("X-GTFS-Asset-Bytes", String(asset.size || 0));
+    const contentLength = upstream.headers.get("content-length") || String(asset.size || "");
+    if (contentLength) res.setHeader("Content-Length", contentLength);
+    res.setHeader("X-Accel-Buffering", "no");
+
+    const stream = Readable.fromWeb(upstream.body);
+    stream.on("error", error => {
+      if (!res.headersSent) res.status(502);
+      res.destroy(error);
+    });
+    stream.pipe(res);
   } catch (error) {
+    if (res.headersSent) {
+      res.destroy(error);
+      return;
+    }
     return res.status(503).json({
-      error: "A GitHub GTFS-letöltési hivatkozás most nem olvasható.",
+      error: "A GitHub GTFS-csomag továbbítása most nem sikerült.",
       detail: String(error && error.message || error)
     });
   }
