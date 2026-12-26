@@ -1,0 +1,69 @@
+name: Publish dated GTFS archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gtfs-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gtfs-archive-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download official public GTFS feeds
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 3 --connect-timeout 30 \
+            "https://go.bkk.hu/api/static/v1/public-gtfs/budapest_gtfs.zip" \
+            --output BKK_GTFS.zip
+          curl --fail --location --retry 3 --retry-delay 3 --connect-timeout 30 \
+            "https://gtfs.kti.hu/public-gtfs/volanbusz_gtfs.zip" \
+            --output VOLAN_GTFS.zip
+          ls -lh BKK_GTFS.zip VOLAN_GTFS.zip
+
+      - name: Validate ZIP structure and required GTFS tables
+        shell: bash
+        run: |
+          python - <<'PY'
+          import zipfile, csv, io, os
+          for provider, path in (("BKK", "BKK_GTFS.zip"), ("VOLAN", "VOLAN_GTFS.zip")):
+              with zipfile.ZipFile(path) as z:
+                  bad = z.testzip()
+                  if bad:
+                      raise SystemExit(f"{provider}: sérült ZIP-elem: {bad}")
+                  names = {n.rsplit("/", 1)[-1] for n in z.namelist()}
+                  required = {"stops.txt", "trips.txt", "stop_times.txt"}
+                  missing = sorted(required - names)
+                  if missing:
+                      raise SystemExit(f"{provider}: hiányzó GTFS-fájlok: {missing}")
+                  if not ({"calendar.txt", "calendar_dates.txt"} & names):
+                      raise SystemExit(f"{provider}: nincs calendar.txt vagy calendar_dates.txt")
+                  with z.open(next(n for n in z.namelist() if n.rsplit("/",1)[-1] == "stops.txt")) as f:
+                      count = sum(1 for _ in f) - 1
+                  print(f"{provider}: ZIP rendben; {count} megállósor; {os.path.getsize(path)} byte")
+          PY
+
+      - name: Publish immutable dated GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: Europe/Budapest
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE="$(date +%Y-%m-%d)"
+          TAG="GTFS-ARCHIVUM-${DATE}-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" BKK_GTFS.zip VOLAN_GTFS.zip \
+            --title "GTFS archívum – ${DATE}" \
+            --notes "Dátumozott, változatlan, ellenőrzött GTFS-archívum. BKK/BKV + HÉV és VOLÁN. A csomagok a hivatalos nyilvános forrásokból lettek letöltve. MÁV/Gyermekvasút későbbi külön bővítésként kerül be."
+          echo "GTFS_RELEASE_TAG=$TAG" >> "$GITHUB_STEP_SUMMARY"
+          gh release view "$TAG" --json tagName,name,assets
