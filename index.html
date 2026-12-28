@@ -8703,21 +8703,18 @@ window.extractFutarVehicles = function(json){
   }
   let activePdfUrl="";
   function closeReader(){const w=$("githubPdfReaderOverlay");if(w)w.style.display="none";const f=$("githubPdfReaderFrame");if(f)f.src="about:blank";document.body.style.overflow="";}
-  function openReader(url,name){
+  function openReader(url,name,path){
     ensureReader();activePdfUrl=url;
     $("githubPdfReaderTitle").textContent=name||"PDF OLVASÓ";
     const isIOS=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
     $("githubPdfReaderHint").textContent=isIOS
       ?"iPhone/iPad: a PDF a Safari saját dokumentumolvasójában nyílik meg; ott nagyítható és görgethető. Ha nem indul el, használd a LETÖLTÉS lehetőséget."
       :"Közvetlen PDF-megjelenítés. Ha a beágyazott olvasó nem működik, válaszd a KÖZVETLEN PDF gombot.";
-    $("githubPdfReaderOpenDirect").onclick=()=>{if(activePdfUrl){const a=document.createElement("a");a.href=activePdfUrl;a.target="_blank";a.rel="noopener noreferrer";document.body.appendChild(a);a.click();a.remove();}};
-    if(isIOS){
-      const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";document.body.appendChild(a);a.click();a.remove();
-      return;
-    }
+    const viewUrl="/api/pdf-view?path="+encodeURIComponent(path||"");
+    $("githubPdfReaderOpenDirect").onclick=()=>{if(path){const a=document.createElement("a");a.href=viewUrl;a.target="_blank";a.rel="noopener noreferrer";document.body.appendChild(a);a.click();a.remove();}};
     const frame=$("githubPdfReaderFrame");
     frame.src="about:blank";
-    frame.src=url;
+    frame.src=viewUrl;
     $("githubPdfReaderOverlay").style.display="block";
     document.body.style.overflow="hidden";
   }
@@ -8728,11 +8725,11 @@ window.extractFutarVehicles = function(json){
     let current="",html="";
     for(const x of rows){
       if(x.category!==current){current=x.category;html+="<div style='margin-top:10px;padding:7px 6px;background:#18242c;border-radius:7px;font-weight:800'>"+esc(current)+"</div>";}
-      const safeUrl=esc(x.url);
-      html+="<div style='padding:8px 6px;border-top:1px solid #263744;display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap'><span style='flex:1;min-width:180px;overflow-wrap:anywhere'>📄 <b>"+esc(x.name)+"</b> <span class='small'>· "+(Number(x.size||0)/1024/1024).toFixed(2)+" MB</span></span><span style='display:flex;gap:6px;flex-wrap:wrap'><button type='button' data-pdf-read='"+safeUrl+"' data-pdf-name='"+esc(x.name)+"' style='padding:8px 11px;border:1px solid #2c8063;border-radius:8px;background:#14543f;color:#fff;font-weight:800'>📖 OLVASÁS</button><a href='"+safeUrl+"' target='_blank' rel='noopener noreferrer' style='display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border:1px solid #536b7a;border-radius:8px;background:#18242c;color:#fff;text-decoration:none'>⬇️ LETÖLTÉS</a></span></div>";
+      const safeUrl=esc(x.url),safePath=esc(x.path);
+      html+="<div style='padding:8px 6px;border-top:1px solid #263744;display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap'><span style='flex:1;min-width:180px;overflow-wrap:anywhere'>📄 <b>"+esc(x.name)+"</b> <span class='small'>· "+(Number(x.size||0)/1024/1024).toFixed(2)+" MB</span></span><span style='display:flex;gap:6px;flex-wrap:wrap'><button type='button' data-pdf-read='"+safeUrl+"' data-pdf-path='"+safePath+"' data-pdf-name='"+esc(x.name)+"' style='padding:8px 11px;border:1px solid #2c8063;border-radius:8px;background:#14543f;color:#fff;font-weight:800'>📖 OLVASÁS</button><a href='"+safeUrl+"' target='_blank' rel='noopener noreferrer' style='display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border:1px solid #536b7a;border-radius:8px;background:#18242c;color:#fff;text-decoration:none'>⬇️ LETÖLTÉS</a></span></div>";
     }
     el.innerHTML=html;
-    el.querySelectorAll("[data-pdf-read]").forEach(b=>b.addEventListener("click",()=>openReader(b.getAttribute("data-pdf-read"),b.getAttribute("data-pdf-name"))));
+    el.querySelectorAll("[data-pdf-read]").forEach(b=>b.addEventListener("click",()=>openReader(b.getAttribute("data-pdf-read"),b.getAttribute("data-pdf-name"),b.getAttribute("data-pdf-path"))));
   }
   async function load(){
     const btn=$("loadGithubPdfLibraryBtn");if(btn)btn.disabled=true;status("GitHub közös tár keresése…");
@@ -11215,6 +11212,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    </div>
    <div class="acStatus">A hivatkozások külön böngészőlapon nyílnak meg, az ATTILA KÖZLEKEDÉS és a keresési állapot megőrzésével.</div>
   </section>
+  <section class="acPanel" id="acGtfsLoadPanel">
+   <h3>☁️ GTFS-BETÖLTÉS · BKV / VOLÁN / MÁV</h3>
+   <div id="acGtfsLoadHost"></div>
+   <div class="acStatus">A betöltés külön, szolgáltatónként indul. A VOLÁN és BKV ZIP nem indul egyszerre; a telefon memóriáját kíméljük.</div>
+  </section>
   <section class="acPanel" id="acPdfLibraryPanel">
    <h3>📚 PDF-TÁR / OLVASÓ · WINDOWS 10 + IPHONE</h3>
    <div id="acPdfLibraryHost"></div>
@@ -11882,6 +11884,15 @@ body.attila-layout-preview #attilaPreviewNotice{display:block}
 <script id="attila-pdf-yellow-integration">
 (function(){
   "use strict";
+  function mountGtfsControls(){
+    const host=document.getElementById("acGtfsLoadHost");
+    const controls=document.getElementById("gtfsCloudControls");
+    if(host&&controls&&controls.parentElement!==host){
+      controls.style.display="block";
+      controls.style.width="100%";
+      host.appendChild(controls);
+    }
+  }
   function mountPdfLibrary(){
     const host=document.getElementById("acPdfLibraryHost");
     const panel=document.getElementById("pdfLibraryPanel");
@@ -11899,8 +11910,8 @@ body.attila-layout-preview #attilaPreviewNotice{display:block}
     }
   }
   if(document.readyState==="loading"){
-    document.addEventListener("DOMContentLoaded",()=>{mountPdfLibrary();bindPdfJump();},{once:true});
-  }else{mountPdfLibrary();bindPdfJump();}
+    document.addEventListener("DOMContentLoaded",()=>{mountGtfsControls();mountPdfLibrary();bindPdfJump();},{once:true});
+  }else{mountGtfsControls();mountPdfLibrary();bindPdfJump();}
 })();
 </script>
 </body>
