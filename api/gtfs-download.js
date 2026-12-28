@@ -5,9 +5,9 @@ const REPO = "Attila-Obuda-118";
 const RELEASE_PREFIX = "GTFS-ARCHIVUM-";
 const PROVIDERS = ["BKK", "VOLAN", "MAV"];
 
-async function getLatestRelease() {
+async function getReleases() {
   const response = await fetch(
-    "https://api.github.com/repos/" + OWNER + "/" + REPO + "/releases?per_page=30",
+    "https://api.github.com/repos/" + OWNER + "/" + REPO + "/releases?per_page=100",
     {
       headers: {
         "Accept": "application/vnd.github+json",
@@ -21,11 +21,23 @@ async function getLatestRelease() {
   const releases = await response.json();
   return releases
     .filter(x => !x.draft && !x.prerelease && String(x.tag_name || "").startsWith(RELEASE_PREFIX))
-    .sort((a, b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0))[0] || null;
+    .sort((a, b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
+}
+
+function findLatestProviderAsset(releases, provider) {
+  const assetName = provider + "_GTFS.zip";
+  for (const release of releases) {
+    const asset = Array.isArray(release.assets)
+      ? release.assets.find(x => x.name === assetName && x.state === "uploaded")
+      : null;
+    if (asset && asset.browser_download_url) return { release, asset };
+  }
+  return null;
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+  // A legfrissebb szolgáltatói csomagot mindig az aktuális Release-listából keressük.
+  res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.setHeader("Allow", "GET, HEAD");
@@ -38,20 +50,13 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const release = await getLatestRelease();
-    if (!release) {
-      return res.status(404).json({ error: "Még nincs közzétett dátumozott GTFS-archívum." });
+    const releases = await getReleases();
+    const match = findLatestProviderAsset(releases, provider);
+    if (!match) {
+      return res.status(404).json({ error: provider + " GTFS még nincs közzétéve dátumozott GitHub Releases-archívumban." });
     }
 
-    const assetName = provider + "_GTFS.zip";
-    const asset = Array.isArray(release.assets)
-      ? release.assets.find(x => x.name === assetName && x.state === "uploaded")
-      : null;
-
-    if (!asset || !asset.browser_download_url) {
-      return res.status(404).json({ error: provider + " GTFS még nincs ebben az archívumban." });
-    }
-
+    const { release, asset } = match;
     if (req.method === "HEAD") {
       res.setHeader("X-GTFS-Release", release.tag_name);
       res.setHeader("X-GTFS-Asset-Bytes", String(asset.size || 0));
@@ -59,10 +64,8 @@ module.exports = async function handler(req, res) {
     }
 
     // A GitHub Release CDN nem biztosít böngészős CORS-hozzáférést.
-    // Ezért a letöltést szerveroldalon nyitjuk meg, és a ZIP-et darabokban
-    // továbbítjuk a telefon böngészőjének. A stream nem tölti be a teljes
-    // 60–105 MB-os fájlt a Function memóriájába, és nem ütközik a 4.5 MB-os
-    // nem streamelt válaszkorlátba.
+    // A ZIP-et szerveroldalon, adatfolyamként továbbítjuk; a Function nem tölti
+    // be a teljes 60–105 MB-os archívumot a memóriájába.
     const upstream = await fetch(asset.browser_download_url, {
       method: "GET",
       redirect: "follow",
@@ -75,7 +78,7 @@ module.exports = async function handler(req, res) {
 
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/zip");
-    res.setHeader("Content-Disposition", 'attachment; filename="' + assetName + '"');
+    res.setHeader("Content-Disposition", 'attachment; filename="' + provider + "_GTFS.zip" + '"');
     res.setHeader("X-GTFS-Release", release.tag_name);
     res.setHeader("X-GTFS-Asset-Bytes", String(asset.size || 0));
     const contentLength = upstream.headers.get("content-length") || String(asset.size || "");
